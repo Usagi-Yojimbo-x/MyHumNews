@@ -49,3 +49,10 @@ azureuser@*
 AGENTS.md
 GEMINI.md
 CLAUDE.md
+
+# Live-update crawls (article text belongs to the newsrooms)
+data-live/
+rag/index_full/
+rag/index_live/
+rag/serve_cache_full/
+classifier/data/humset_model.joblib

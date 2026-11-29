@@ -135,6 +135,11 @@ def main() -> int:
     ap.add_argument("--C", type=float, default=0.5)
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--min-chars", type=int, default=200)
+    # The live-update path (ui/update.py) labels a few dozen new articles at
+    # a time on a host that has no gold text, so it needs the fitted model
+    # itself, not a way to refit it.
+    ap.add_argument("--save-model", type=Path, default=None,
+                    help="also write vectoriser + SVCs + thresholds (joblib)")
     args = ap.parse_args()
 
     X, Y, _ = build(args.gold, args.task)
@@ -164,6 +169,12 @@ def main() -> int:
               f"{'LOW -- excluded from filter' if lab in low else 'ok'}")
 
     vec, _, models = fit_all(X, Y, args.max_features, args.C)
+    if args.save_model:
+        import joblib
+        joblib.dump({"vec": vec, "models": models, "thr": thr,
+                     "low": sorted(low), "min_chars": args.min_chars,
+                     "trained_on": len(X)}, args.save_model)
+        print(f"saved model to {args.save_model}")
 
     rows = []
     files = ([args.corpus_jsonl] if args.corpus_jsonl

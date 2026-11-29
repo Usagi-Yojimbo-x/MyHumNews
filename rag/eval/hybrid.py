@@ -25,6 +25,7 @@ all of them and reporting the result would be fitting noise.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -36,7 +37,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from rag import embed  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-IDX = HERE.parents[0] / "index"
+# RAG_INDEX / RAG_DATA point the eval at the 134k index and the one-jsonl
+# corpus it was built from; defaults are the measured 38k setup.
+IDX = Path(os.environ.get("RAG_INDEX", HERE.parents[0] / "index"))
+DATA = os.environ.get("RAG_DATA", "data-vm/*/parsed/articles.jsonl")
 GAZ = HERE.parents[0] / "gazetteer" / "places.json"
 WS = re.compile(r"\s+")
 
@@ -56,7 +60,7 @@ def load_bodies(urls: set[str]) -> dict[str, str]:
     """Whitespace-stripped text for the indexed documents."""
     out = {}
     import glob
-    for f in sorted(glob.glob("data-vm/*/parsed/articles.jsonl")):
+    for f in sorted(glob.glob(DATA)):
         for line in open(f):
             d = json.loads(line)
             if d["url"] in urls:

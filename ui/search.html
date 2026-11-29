@@ -42,6 +42,16 @@
        flex:none;box-shadow:0 0 10px rgba(220,251,113,.5)}
   .status{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
           color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}
+  .topr{display:flex;align-items:center;gap:16px}
+  .upd{background:none;border:1px solid var(--line);color:var(--ink);
+       font-family:var(--ui);font-size:11.5px;letter-spacing:.12em;
+       text-transform:uppercase;padding:7px 12px;border-radius:999px;cursor:pointer}
+  .upd:hover{border-color:var(--lime);color:var(--lime)}
+  .upd:disabled{opacity:.5;cursor:default;border-color:var(--line);color:var(--mut)}
+  #updlog{font-size:11px;color:var(--mut);padding:0 30px;max-height:0;
+          overflow:hidden;transition:max-height .2s;font-variant-numeric:tabular-nums}
+  #updlog.on{max-height:140px;overflow-y:auto;padding:8px 30px;
+             border-bottom:1px solid var(--line)}
 
   /* ── two panes ───────────────────────────────────────── */
   .panes{display:grid;grid-template-columns:minmax(300px,36%) 1fr;flex:1;
@@ -198,8 +208,12 @@
 
   <div class="top">
     <div class="brand"><span class="dot"></span>MyHumNews</div>
-    <div class="status" id="scope">loading&hellip;</div>
+    <div class="topr">
+      <div class="status" id="scope">loading&hellip;</div>
+      <button class="upd" type="button" id="upd" hidden>Fetch latest news</button>
+    </div>
   </div>
+  <div id="updlog"></div>
 
   <div class="panes">
     <div class="left">
@@ -244,6 +258,44 @@ let META = null;
 function esc(s){ return (s||"").replace(/[&<>"]/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
+function showScope(){
+  document.getElementById("scope").innerHTML =
+    META.n_indexed.toLocaleString() + " articles &middot; 2021-02 &rarr; "
+    + esc(META.newest || "");
+}
+
+// The crawl takes minutes (a polite 2s per article), so the server runs it in
+// the background and the page polls GET /update until it finishes.
+async function startUpdate(){
+  const b = document.getElementById("upd");
+  b.disabled = true; b.textContent = "Fetching…";
+  try{ await fetch("update", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"}); }
+  catch(e){}
+  pollUpdate();
+}
+
+async function pollUpdate(){
+  let s;
+  try{ s = await (await fetch("update")).json(); }catch(e){ return; }
+  const b = document.getElementById("upd"), log = document.getElementById("updlog");
+  if (s.log && s.log.length){
+    log.classList.add("on");
+    log.innerHTML = s.log.map(esc).join("<br>");
+    log.scrollTop = log.scrollHeight;
+  }
+  if (s.running){
+    b.disabled = true; b.textContent = "Fetching…";
+    setTimeout(pollUpdate, 3000);
+    return;
+  }
+  b.disabled = false;
+  b.textContent = "Fetch latest news";
+  if (s.finished){
+    try{ META = await (await fetch("meta")).json(); showScope(); }catch(e){}
+    if (s.error) log.innerHTML += "<br>" + esc("Update failed: " + s.error);
+  }
+}
+
 async function boot(){
   try{
     META = await (await fetch("meta")).json();
@@ -254,7 +306,13 @@ async function boot(){
   const n = META.n_indexed.toLocaleString();
   // The scope limit lives in the status line, where the reference puts
   // "ONLINE" — it stays visible without needing a banner.
-  document.getElementById("scope").innerHTML = n + " articles &middot; 2025-01 &rarr;";
+  showScope();
+  if (META.can_update) {
+    const b = document.getElementById("upd");
+    b.hidden = false;
+    b.onclick = startUpdate;
+    pollUpdate();          // a job may already be running from another tab
+  }
 
   document.getElementById("qlist").innerHTML = (META.examples || []).map(e =>
     '<li><button class="qrow" type="button" data-q="' + esc(e.question) + '">'

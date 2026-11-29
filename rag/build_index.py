@@ -35,9 +35,22 @@ def iter_corpus(data_dir: str):
                 yield json.loads(line)
 
 
+def iter_jsonl(path: str):
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line:
+            yield json.loads(line)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data-vm")
+    # The full 134,667-article dataset lives in one jsonl, not per-site
+    # parsed/ dirs. Same idea as predict_corpus --corpus-jsonl. All 38,092
+    # rows of rag/index are in it (checked 2026-11-29), so copying that index
+    # into --out and resuming embeds only the 95,837 new rows.
+    ap.add_argument("--corpus-jsonl", default=None,
+                    help="read articles from one jsonl instead of --data")
     ap.add_argument("--out", default="rag/index")
     ap.add_argument("--max-len", type=int, default=512)
     ap.add_argument("--batch", type=int, default=16)
@@ -51,11 +64,23 @@ def main() -> int:
 
     done = set()
     if os.path.exists(meta_p):
-        done = {json.loads(l)["url"] for l in open(meta_p, encoding="utf-8") if l.strip()}
+        lines = [l for l in open(meta_p, encoding="utf-8") if l.strip()]
+        # meta is written every batch, vectors only every 50 batches, so a
+        # crash leaves meta ahead. Trim it back to the checkpoint or every
+        # row after the gap would point at the wrong vector.
+        nvec = np.load(vec_p, mmap_mode="r").shape[0] if os.path.exists(vec_p) else 0
+        if len(lines) > nvec:
+            print(f"meta has {len(lines)} rows, vectors {nvec}: trimming meta")
+            with open(meta_p, "w", encoding="utf-8") as f:
+                f.writelines(lines[:nvec])
+            lines = lines[:nvec]
+        done = {json.loads(l)["url"] for l in lines}
         print(f"resuming: {len(done)} rows already indexed")
 
     rows, seen = [], set()
-    for r in iter_corpus(args.data):
+    src = (iter_jsonl(args.corpus_jsonl) if args.corpus_jsonl
+           else iter_corpus(args.data))
+    for r in src:
         u, body = r.get("url"), (r.get("body") or "")
         if not u or u in seen or u in done or len(body.strip()) < MIN_CHARS:
             continue
@@ -107,7 +132,7 @@ def main() -> int:
     json.dump({"model": MODEL, "max_len": args.max_len, "dim": int(V.shape[1]),
                "n": int(V.shape[0]), "dtype": str(dtype), "device": dev,
                "pooling": "cls+l2norm", "min_chars": MIN_CHARS,
-               "data": args.data, "built": time.strftime("%Y-%m-%dT%H:%M:%S")},
+               "data": args.corpus_jsonl or args.data, "built": time.strftime("%Y-%m-%dT%H:%M:%S")},
               open(os.path.join(args.out, "manifest.json"), "w"), indent=1)
     print(f"\nwrote {vec_p}  shape {V.shape}  "
           f"{V.nbytes/1e6:.0f} MB  in {(time.time()-t0)/60:.1f} min")

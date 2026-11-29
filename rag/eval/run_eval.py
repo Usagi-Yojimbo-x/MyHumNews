@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -23,7 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from rag import embed  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-IDX = HERE.parents[0] / "index"
+# RAG_INDEX=rag/index_full re-runs the same eval on the 134k index; the
+# default stays the 38k index every reported number was measured on.
+IDX = Path(os.environ.get("RAG_INDEX", HERE.parents[0] / "index"))
 
 
 def load_index():

@@ -155,13 +155,59 @@ def humanitarian_labels(url: str) -> dict:
     return HUM.get(url) or {"labels": [], "low": []}
 
 
+class Snippets:
+    """Snippets read from snippets.jsonl on demand, plus live rows in RAM.
+
+    At 134k articles the 1800-char Burmese snippets cost ~0.5GB as Python
+    strings, on a 4GB VM that also holds BGE-M3. A query reads at most 20 of
+    them, so a byte offset per row and a pread is all the server needs.
+    Immutable: `extended` returns a new object, so a result index handed out
+    before an update still points at the same row."""
+
+    def __init__(self, path: str | None = None, offsets=None, extra=()):
+        self.path = path
+        self.offsets = (offsets if offsets is not None
+                        else np.zeros(1, np.int64))
+        self.extra = list(extra)
+        self.fd = os.open(path, os.O_RDONLY) if path else None
+
+    @classmethod
+    def from_file(cls, path: str) -> "Snippets":
+        offs, pos = [0], 0
+        with open(path, "rb") as f:
+            for line in f:
+                pos += len(line)
+                offs.append(pos)
+        return cls(path, np.array(offs, np.int64))
+
+    def __len__(self) -> int:
+        return len(self.offsets) - 1 + len(self.extra)
+
+    def __getitem__(self, i: int) -> str:
+        n = len(self.offsets) - 1
+        if i < 0:
+            i += len(self)
+        if i >= n:
+            return self.extra[i - n]
+        a, b = int(self.offsets[i]), int(self.offsets[i + 1])
+        return json.loads(os.pread(self.fd, b - a, a).decode("utf-8"))
+
+    def extended(self, more) -> "Snippets":
+        s = Snippets.__new__(Snippets)
+        s.path, s.offsets, s.fd = self.path, self.offsets, self.fd
+        s.extra = self.extra + list(more)
+        return s
+
+
 class Index:
     """Owns the vectors, the per-article display data and the hit matrix."""
 
     def __init__(self, index_dir: str, gaz_path: str, data_glob: str,
                  snippet_chars: int = SNIPPET, cache_dir: str | None = None):
         t0 = time.time()
-        self.vecs = np.load(os.path.join(index_dir, "vectors.npy"))
+        # mmap: the OS page cache holds the 550MB (134k) array and can drop
+        # it under pressure; a private copy could only be swapped or killed.
+        self.vecs = np.load(os.path.join(index_dir, "vectors.npy"), mmap_mode="r")
         self.meta = [json.loads(l) for l in
                      open(os.path.join(index_dir, "meta.jsonl"), encoding="utf-8")]
         if len(self.meta) != len(self.vecs):
@@ -179,6 +225,13 @@ class Index:
         print(f"  index   {len(self.vecs)} articles, dim {self.vecs.shape[1]}")
         print(f"  gazetteer {len(self.places)} verified place names")
 
+        # Rows added by ui/update.py live in their own small arrays. Stacking
+        # them onto self.vecs would copy the whole main index (~550MB at 134k)
+        # on every update, which a 4GB VM cannot afford.
+        self.lock = threading.Lock()
+        self.live_vecs = np.zeros((0, self.vecs.shape[1]), np.float32)
+        self.live_hits = np.zeros((0, len(self.places)), dtype=bool)
+
         if cache_dir and self._load_cache(cache_dir, snippet_chars):
             print(f"  loaded in {time.time() - t0:.1f}s (from cache)")
             return
@@ -186,6 +239,42 @@ class Index:
         if cache_dir:
             self._save_cache(cache_dir, snippet_chars)
         print(f"  loaded in {time.time() - t0:.1f}s")
+
+    def add(self, meta: list[dict], vecs, snip: list[str], hits,
+            labels: list[dict]) -> None:
+        """Append rows from ui/update.py. Append-only, so result indices
+        handed out earlier (the /answer endpoint reads snip[i]) stay valid."""
+        if not meta:
+            return
+        with self.lock:
+            self.live_vecs = np.vstack([self.live_vecs, vecs.astype(np.float32)])
+            self.live_hits = np.vstack([self.live_hits, hits])
+            self.snip = (self.snip.extended(snip)
+                         if isinstance(self.snip, Snippets)
+                         else self.snip + list(snip))
+            self.meta = self.meta + list(meta)
+            for d in labels:
+                HUM[d["url"]] = {"labels": d.get("labels_filter") or [],
+                                 "low": d.get("low_confidence") or []}
+            self.n_indexed = len(self.meta)
+
+    def newest(self) -> str:
+        """Newest published date in the index, so the page can say how
+        current it is."""
+        with self.lock:
+            meta = self.meta
+        return max(((m.get("published_date") or "")[:10] for m in meta),
+                   default="")
+
+    def load_live(self, live_dir: str) -> int:
+        from ui.update import LiveStore
+        meta, vecs, snip, hits, labels = LiveStore(live_dir).load()
+        if meta and hits is not None and hits.shape[1] != len(self.places):
+            # The gazetteer changed since these rows were added; recompute
+            # would need their bodies, so give them no place hits instead.
+            hits = np.zeros((len(meta), len(self.places)), dtype=bool)
+        self.add(meta, vecs, snip, hits, labels)
+        return len(meta)
 
     # The cache exists so the server can run on a host WITHOUT the 1.5GB
     # corpus: snippets plus hit matrix are all the corpus pass produces. Its
@@ -205,8 +294,10 @@ class Index:
             print("  cache   stale -- rebuilding from the corpus")
             return False
         self.hits = np.load(os.path.join(cache_dir, "hits.npy"))
-        self.snip = [json.loads(l) for l in
-                     open(os.path.join(cache_dir, "snippets.jsonl"), encoding="utf-8")]
+        self.snip = Snippets.from_file(os.path.join(cache_dir, "snippets.jsonl"))
+        if len(self.snip) != len(self.meta):
+            print("  cache   snippet count mismatch -- rebuilding")
+            return False
         print(f"  hit matrix {self.hits.shape} -- "
               f"{int(self.hits.sum())} (article, place) pairs")
         return True
@@ -266,10 +357,17 @@ class Index:
 
     def search(self, question: str, k: int = 20, alpha: float = ALPHA) -> dict:
         qvec = embed.encode([question], max_len=64, batch=1)[0]
+        with self.lock:                # one consistent view across an update
+            live_vecs, live_hits = self.live_vecs, self.live_hits
+            meta, snip = self.meta, self.snip
         dense = self.vecs @ qvec                       # cosine: both L2-normed
+        if len(live_vecs):
+            dense = np.concatenate([dense, live_vecs @ qvec])
         cols = self.matched_places(question)
         if cols:
             lex = self.hits[:, cols].any(axis=1)
+            if len(live_hits):
+                lex = np.concatenate([lex, live_hits[:, cols].any(axis=1)])
         else:
             lex = np.zeros(len(dense), dtype=bool)
         score = dense + alpha * lex
@@ -277,7 +375,7 @@ class Index:
         order = np.argsort(-score)[:k]
         results = []
         for rank, i in enumerate(order, 1):
-            m = self.meta[i]
+            m = meta[i]
             results.append({
                 "rank": rank,
                 "score": round(float(score[i]), 4),
@@ -290,23 +388,24 @@ class Index:
                 "published": (m.get("published_date") or "")[:10],
                 "category": m.get("category") or "",
                 "i": int(i),
-                "snippet": self.snip[i][:SNIPPET],
+                "snippet": snip[i][:SNIPPET],
                 "humanitarian": humanitarian_labels(m["url"]),
             })
         return {
             "question": question,
             "alpha": alpha,
-            "n_indexed": len(self.meta),
+            "n_indexed": len(meta),
             "matched": [{"english": self.places[c],
                          "burmese": self.gaz[self.places[c]]["burmese"],
                          "match_form": self.gaz[self.places[c]]["match"],
-                         "n_docs": int(self.hits[:, c].sum())} for c in cols],
+                         "n_docs": int(self.hits[:, c].sum()
+                                       + live_hits[:, c].sum())} for c in cols],
             "n_lexical": int(lex.sum()),
             "results": results,
         }
 
 
-def make_handler(index: Index, page_path: str):
+def make_handler(index: Index, page_path: str, upd: "Updater | None" = None):
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a):          # keep the console quiet
             pass
@@ -343,7 +442,16 @@ def make_handler(index: Index, page_path: str):
                     "places": index.places,
                     "alpha": ALPHA,
                     "examples": index.examples,
+                    "newest": index.newest(),
+                    "can_update": upd is not None,
                 })
+            elif path == "/update":
+                if upd is None:
+                    self._json({"enabled": False})
+                else:
+                    with upd.lock:
+                        self._json({"enabled": True, **upd.state,
+                                    "log": upd.state["log"][-30:]})
             else:
                 self._send(404, b"not found", "text/plain")
 
@@ -398,10 +506,67 @@ def make_handler(index: Index, page_path: str):
                 out = index.search(q, k=k, alpha=alpha)
                 out["took_ms"] = int(1000 * (time.time() - t0))
                 self._json(out)
+            elif self.path == "/update":
+                if upd is None:
+                    self._send(404, b"updates disabled", "text/plain")
+                    return
+                started = upd.start(index)
+                self._json({**upd.state, "accepted": started,
+                            "log": upd.state["log"][-30:]})
             else:
                 self._send(404, b"not found", "text/plain")
 
     return H
+
+
+class Updater:
+    """One 'fetch latest news' job at a time, run in a background thread so
+    the page stays usable and polls GET /update for progress. A crawl takes
+    minutes (2s politeness delay per article), far past any request timeout."""
+
+    def __init__(self, cfg: dict):
+        self.cfg = cfg
+        self.lock = threading.Lock()
+        self.state = {"running": False, "log": [], "started": None,
+                      "finished": None, "added": 0, "error": None}
+
+    def _log(self, msg: str) -> None:
+        line = time.strftime("%H:%M:%S ") + msg
+        print("  update  " + msg, flush=True)
+        with self.lock:
+            self.state["log"].append(line)
+
+    def start(self, index: "Index") -> bool:
+        with self.lock:
+            if self.state["running"]:
+                return False
+            self.state.update(running=True, log=[], added=0, error=None,
+                              started=time.strftime("%Y-%m-%d %H:%M:%S"),
+                              finished=None)
+        threading.Thread(target=self._run, args=(index,), daemon=True).start()
+        return True
+
+    def _run(self, index: "Index") -> None:
+        from ui import update
+        try:
+            with index.lock:
+                meta = index.meta
+            since = update.default_since(meta)
+            r = update.run_update({m["url"] for m in meta}, index.forms, since,
+                                  self.cfg["sites"], self.cfg["model"],
+                                  self.cfg["live"], GEN_SNIPPET,
+                                  self.cfg["crawl_root"], log=self._log)
+            index.add(r["meta"], r["vecs"], r["snip"], r["hits"], r["labels"])
+            with self.lock:
+                self.state["added"] = r["added"]
+        except Exception as e:  # noqa: BLE001 - report it on the page
+            self._log(f"failed: {type(e).__name__}: {e}")
+            with self.lock:
+                self.state["error"] = f"{type(e).__name__}: {e}"
+        finally:
+            with self.lock:
+                self.state["running"] = False
+                self.state["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
 
 
 def main() -> int:
@@ -426,6 +591,16 @@ def main() -> int:
     p.add_argument("--port", type=int, default=8770)
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--no-open", action="store_true")
+    p.add_argument("--live", default=os.path.join(ROOT, "rag", "index_live"),
+                   help="rows added by ui/update.py, loaded on top of --index")
+    p.add_argument("--model", default=os.path.join(
+        ROOT, "classifier", "data", "humset_model.joblib"),
+        help="saved HumSet model; the update button is off without it")
+    p.add_argument("--crawl-root", default=os.path.join(ROOT, "data-live"))
+    p.add_argument("--update-sites", nargs="+",
+                   default=["dvb", "rfa", "myanmarnow", "bbc", "irrawaddy"],
+                   help="outlets the update button crawls (drop irrawaddy on "
+                        "the VM: it blocks that host)")
     a = p.parse_args()
 
     for path, hint in ((os.path.join(a.index, "vectors.npy"),
@@ -436,7 +611,7 @@ def main() -> int:
             print(f"missing {path}\n  -> {hint}", file=sys.stderr)
             return 1
 
-    print("loading -- BGE-M3 and a 156MB index, so this takes a minute")
+    print("loading -- BGE-M3 and the vector index, so this takes a minute")
     index = Index(a.index, a.gazetteer, a.data, snippet_chars=GEN_SNIPPET,
                   cache_dir=a.cache or None)
     index.examples = load_examples(a.questions)
@@ -446,6 +621,17 @@ def main() -> int:
           f"  humset  no predictions at {a.humanitarian} -- cards will say so")
     print(f"  examples  {len(index.examples)} known-item questions "
           f"({', '.join(e['qid'] for e in index.examples)})")
+    # After load_humanitarian, which clears HUM: live rows carry their own
+    # labels and add them to it.
+    n_live = index.load_live(a.live)
+    print(f"  live    {n_live} articles added by updates ({a.live})")
+    upd = None
+    if os.path.exists(a.model):
+        upd = Updater({"sites": a.update_sites, "model": a.model,
+                       "live": a.live, "crawl_root": a.crawl_root})
+        print(f"  update  button on: {', '.join(a.update_sites)}")
+    else:
+        print(f"  update  button off -- no model at {a.model}")
     embed.load()                     # once, at startup, never per request
 
     class S(socketserver.ThreadingTCPServer):
@@ -453,7 +639,7 @@ def main() -> int:
         daemon_threads = True
 
     url = f"http://{a.host}:{a.port}"
-    with S((a.host, a.port), make_handler(index, a.page)) as httpd:
+    with S((a.host, a.port), make_handler(index, a.page, upd)) as httpd:
         cov = index.manifest.get("data", "?")
         print(f"\n  corpus {cov} -- {len(index.meta)} articles, "
               f"{index.manifest.get('min_chars', '?')}+ chars")
