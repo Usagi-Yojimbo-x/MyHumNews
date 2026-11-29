@@ -41,11 +41,11 @@ difference         83 duplicate bodies + 1 article >=200 raw but <200 stripped =
 
 ### `fig01_pipeline.png`
 
-**The pipeline, with the counts that survive each stage**
+**MyHumNews pipeline (full system, 2026-11-29)**
 
-Collect 38,152 -> Clean 38,009 -> Label 383 (+360) -> Classify -> Retrieve. Stage 5 is drawn dashed because the RAG arm is not built yet.
+Collect 134,667 -> Label 383 -> Classify (0.727 macro-F1) -> Index 133,929 BGE-M3 vectors -> Search + answer (Recall@10 0.517 on the full index, 0.586 on 38k). A dashed live-update loop feeds new articles through stages 3 and 4.
 
-*Numbers:* Recomputed. Stage 4's 0.727 is README-transcribed (see above).
+*Numbers:* Constants FULL_* in make_figures.py, from dataset/myhumnews.jsonl, rag/index_full/manifest.json and rag/eval/hybrid.py with RAG_INDEX=rag/index_full. 0.727 is README-transcribed (see above).
 
 ### `fig02_outlet_composition.png`
 

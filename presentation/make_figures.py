@@ -80,63 +80,84 @@ def save(fig, name):
 
 
 # ---------------------------------------------------------------- fig 01
+# Full-system counts (2026-11-29). The course figures above describe the 38k
+# initial corpus; this one is the README's overview of what is deployed now.
+FULL_CORPUS = 134_667        # dataset/myhumnews.jsonl, wc -l
+FULL_INDEX = 133_929         # rag/index_full/manifest.json "n" (>=200 chars)
+FULL_R10 = 0.517             # rag/eval/hybrid.py, RAG_INDEX=rag/index_full, LOO
+R10_38K = 0.586              # same eval on rag/index (38k)
+
+
 def fig01_pipeline():
-    """Collect -> Clean -> Label -> Classify -> Retrieve, with real counts."""
+    """Collect -> Label -> Classify -> Index -> Search, plus the live loop."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    g = CORPUS["global"]
     seeds = [MODELS[f"xlmr_seed{x}"]["macro_sup"] for x in (20261015, 20261016, 20261017)]
     stages = [
-        ("1 · COLLECT", f"{g['read']:,}", "articles crawled",
-         "5 Burmese outlets\nJan 2025 - Sep 2026", V.BLUE[450], False),
-        ("2 · CLEAN", f"{g['kept']:,}", "model-ready",
-         f"\u2212{g['dup_url']} duplicate URLs\n\u2212{g['too_short']} bodies <200 chars\n"
-         f"\u2212{g['dup_body']} duplicate bodies", V.BLUE[450], False),
-        ("3 · LABEL", "383", "gold + 360 round 2",
-         "7 HumSet labels\nmulti-label, by hand\n1.0% of the corpus",
-         V.BLUE[450], False),
-        ("4 · CLASSIFY", f"{README_MATCHED_MACRO:.3f}", "macro-F1 (TF-IDF)",
-         f"vs {st.mean(seeds):.3f} XLM-R\nmatched 512-token input\n5 of 7 labels measurable",
-         V.BLUE[450], False),
-        ("5 · RETRIEVE", "0.586", "Recall@10 (RAG)",
-         "BGE-M3 + gazetteer\n5/5 negative refusal\n0 invalid citations",
-         V.BLUE[450], False),
+        ("COLLECT", f"{FULL_CORPUS:,}", "Burmese news articles",
+         "5 outlets\nFeb 2021 \u2013 Sep 2026"),
+        ("LABEL", "383", "hand-labelled articles",
+         "7 HumSet labels\n+180 targeted, round 2"),
+        ("CLASSIFY", f"{README_MATCHED_MACRO:.3f}", "macro-F1, TF-IDF + SVM",
+         f"vs {st.mean(seeds):.3f} XLM-R\nlabels every article"),
+        ("INDEX", f"{FULL_INDEX:,}", "BGE-M3 vectors",
+         "+ 54-place gazetteer\nno translation step"),
+        ("SEARCH + ANSWER", f"{FULL_R10:.3f}", "Recall@10, full index",
+         f"{R10_38K:.3f} on the 38k index\n0 invalid citations"),
     ]
-    fig, ax = plt.subplots(figsize=(15, 4.5))
-    n = len(stages)
-    w, gap = 0.172, 0.035
-    for i, (head, big, small, note, col, ghost) in enumerate(stages):
-        x = i * (w + gap)
-        ax.add_patch(FancyBboxPatch(
-            (x, 0.30), w, 0.56,
-            boxstyle="round,pad=0.006,rounding_size=0.018",
-            facecolor=V.SURFACE if ghost else "#eef4fd",
-            edgecolor=col, linewidth=1.6 if not ghost else 1.2,
-            linestyle="-" if not ghost else (0, (4, 3)), zorder=3))
-        ax.text(x + w / 2, 0.805, head, ha="center", va="center",
-                fontsize=12, color=col, fontweight="bold", zorder=4)
-        ax.text(x + w / 2, 0.665, big, ha="center", va="center",
-                fontsize=24 if not ghost else 17, color=V.INK if not ghost else V.MUTED,
-                fontweight="bold", zorder=4)
-        ax.text(x + w / 2, 0.567, small, ha="center", va="center",
+    fig = plt.figure(figsize=(16, 5.6))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    n, gap, x0, x1 = len(stages), 0.026, 0.02, 0.98
+    w = (x1 - x0 - gap * (n - 1)) / n
+    top, bot = 0.76, 0.30
+    fill, edge = "#eef4fd", V.BLUE[450]
+    centers = []
+    for i, (head, big, small, note) in enumerate(stages):
+        x = x0 + i * (w + gap)
+        cx = x + w / 2
+        centers.append(cx)
+        ax.add_patch(FancyBboxPatch((x, bot), w, top - bot,
+                     boxstyle="round,pad=0,rounding_size=0.012",
+                     facecolor=fill, edgecolor=edge, linewidth=1.4, zorder=3))
+        ax.text(cx, top - 0.055, f"{i + 1}  {head}", ha="center", va="center",
+                fontsize=11.5, color=edge, fontweight="bold", zorder=4)
+        ax.text(cx, top - 0.165, big, ha="center", va="center",
+                fontsize=27, color=V.INK, fontweight="bold", zorder=4)
+        ax.text(cx, top - 0.265, small, ha="center", va="center",
                 fontsize=12, color=V.INK2, zorder=4)
-        ax.text(x + w / 2, 0.435, note, ha="center", va="center",
-                fontsize=11, color=V.MUTED, linespacing=1.55, zorder=4)
+        ax.text(cx, bot + 0.075, note, ha="center", va="center",
+                fontsize=11, color=V.MUTED, linespacing=1.6, zorder=4)
         if i < n - 1:
-            ax.add_patch(FancyArrowPatch(
-                (x + w + 0.004, 0.58), (x + w + gap - 0.004, 0.58),
-                arrowstyle="-|>", mutation_scale=15,
-                color=V.BASELINE, linewidth=1.6, zorder=2))
-    ax.set_xlim(-0.012, n * (w + gap) - gap + 0.012)
-    ax.set_ylim(0.16, 1.07)
-    ax.axis("off")
-    ax.text(0, 1.045, "The pipeline, with the counts that actually survive each stage",
-            fontsize=18, fontweight="bold", color=V.INK, va="top")
-    ax.text(0, 0.955,
-            f"Cleaning removes only {g['read'] - g['kept']} of {g['read']:,} articles "
-            f"({(g['read'] - g['kept']) / g['read']:.2%}) \u2014 the crawl was already clean. "
-            "The real bottleneck is stage 3: everything downstream rests on 383 "
-            "hand-labelled articles.",
-            fontsize=12.5, color=V.INK2, va="top")
+            ax.add_patch(FancyArrowPatch((x + w + 0.003, (top + bot) / 2),
+                         (x + w + gap - 0.003, (top + bot) / 2),
+                         arrowstyle="-|>", mutation_scale=14,
+                         color=V.BASELINE, linewidth=1.6, zorder=2))
+
+    # The live loop: new articles reuse stage 3's model and stage 4's encoder
+    # and land in the index without rebuilding it.
+    green = V.S3
+    lx0, lx1 = centers[2] - w / 2, centers[3] + w / 2
+    ly0, ly1 = 0.05, 0.205
+    ax.add_patch(FancyBboxPatch((lx0, ly0), lx1 - lx0, ly1 - ly0,
+                 boxstyle="round,pad=0,rounding_size=0.012",
+                 facecolor="#e8f7f0", edgecolor=green, linewidth=1.3,
+                 linestyle=(0, (4, 3)), zorder=3))
+    ax.text((lx0 + lx1) / 2, ly1 - 0.04, "LIVE UPDATE", ha="center",
+            va="center", fontsize=11.5, color="#11704d", fontweight="bold",
+            zorder=4)
+    ax.text((lx0 + lx1) / 2, ly0 + 0.042,
+            "\u201cFetch latest news\u201d: crawl, label, embed, add to index", ha="center", va="center",
+            fontsize=11, color="#11704d", zorder=4)
+    for cx in (centers[2], centers[3]):
+        ax.add_patch(FancyArrowPatch((cx, ly1 + 0.003), (cx, bot - 0.004),
+                     arrowstyle="-|>", mutation_scale=13, color=green,
+                     linewidth=1.4, zorder=2))
+
+    ax.text(x0, 0.95, "MyHumNews pipeline", fontsize=19, fontweight="bold",
+            color=V.INK, va="top")
+    ax.text(x0, 0.875, "English questions, Burmese sources, English answers with "
+            "citations. Nothing is translated.", fontsize=12.5, color=V.INK2,
+            va="top")
     save(fig, "fig01_pipeline.png")
 
 
