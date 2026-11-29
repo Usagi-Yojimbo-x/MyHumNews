@@ -27,25 +27,25 @@
     --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
+  html,body{overflow-x:hidden}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);
        font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
-
-  .shell{max-width:1500px;margin:0 auto;height:100vh;overflow:hidden;
-         display:flex;flex-direction:column}
+  button,input,select{font-family:var(--ui)}
 
   /* ── top bar ─────────────────────────────────────────── */
-  .top{display:flex;align-items:center;justify-content:space-between;
-       padding:20px 30px;border-bottom:1px solid var(--line);flex:none}
-  .brand{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:500}
+  .top{display:flex;align-items:center;gap:22px;padding:16px 30px;
+       border-bottom:1px solid var(--line);position:sticky;top:0;
+       background:var(--bg);z-index:5}
+  .brand{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:500;
+         color:var(--ink);text-decoration:none;flex:none}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);
        flex:none;box-shadow:0 0 10px rgba(220,251,113,.5)}
+  .topr{display:flex;align-items:center;gap:16px;margin-left:auto;flex:none}
   .status{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
           color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}
-  .topr{display:flex;align-items:center;gap:16px}
   .upd{background:none;border:1px solid var(--line);color:var(--ink);
-       font-family:var(--ui);font-size:11.5px;letter-spacing:.12em;
-       text-transform:uppercase;padding:7px 12px;border-radius:999px;cursor:pointer}
+       font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+       padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .upd:hover{border-color:var(--lime);color:var(--lime)}
   .upd:disabled{opacity:.5;cursor:default;border-color:var(--line);color:var(--mut)}
   #updlog{font-size:11px;color:var(--mut);padding:0 30px;max-height:0;
@@ -53,221 +53,314 @@
   #updlog.on{max-height:140px;overflow-y:auto;padding:8px 30px;
              border-bottom:1px solid var(--line)}
 
-  /* ── two panes ───────────────────────────────────────── */
-  .panes{display:grid;grid-template-columns:minmax(300px,36%) 1fr;flex:1;
-         min-height:0}
-  .left{border-right:1px solid var(--line);padding:38px 32px 30px;
-        overflow-y:auto}
-  .right{display:flex;flex-direction:column;min-height:0}
-
-  .lede{font-size:21px;line-height:1.45;color:var(--ink);margin:0 0 42px;
-        max-width:30ch;font-weight:400}
-  .lede em{font-style:normal;color:var(--mut)}
-
-  .micro{font-size:11px;letter-spacing:.19em;text-transform:uppercase;
-         color:var(--mut-2);font-weight:500;margin:0 0 6px}
-
-  .qlist{list-style:none;margin:14px 0 0;padding:0}
-  .qrow{display:flex;align-items:center;gap:16px;width:100%;
-        background:none;border:0;border-bottom:1px solid var(--line-2);
-        color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
-        text-align:left;padding:17px 2px;cursor:pointer;transition:.15s}
-  .qrow:hover{color:var(--lime);padding-left:7px}
-  .qrow:hover .arr{color:var(--lime);transform:translateX(3px)}
-  .qrow .qt{flex:1}
-  .qrow .qid{font-family:var(--mono);font-size:10.5px;color:var(--mut-2);
-             letter-spacing:.04em}
-  .arr{color:var(--mut-2);font-size:16px;transition:.15s;flex:none}
-
-  /* ── right pane ──────────────────────────────────────── */
-  .stream{flex:1;overflow-y:auto;padding:34px 36px 10px;min-height:0}
-  .composer{padding:16px 36px 26px;border-top:1px solid var(--line);flex:none}
+  /* ── search box (shared by landing and results) ─────── */
   .pill{display:flex;align-items:center;gap:12px;background:var(--panel);
-        border:1px solid var(--line);border-radius:999px;padding:7px 7px 7px 24px}
+        border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 22px;
+        width:100%}
   .pill:focus-within{border-color:rgba(220,251,113,.45)}
-  .pill input{flex:1;background:none;border:0;outline:0;color:var(--ink);
-              font-family:var(--ui);font-size:16px;padding:12px 0}
+  .pill input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);
+              font-size:16px;padding:10px 0}
   .pill input::placeholder{color:var(--mut-2)}
-  .send{width:46px;height:46px;border-radius:50%;flex:none;cursor:pointer;
-        border:0;background:var(--lime);color:#17221a;font-size:19px;
+  .send{width:42px;height:42px;border-radius:50%;flex:none;cursor:pointer;
+        border:0;background:var(--lime);color:#17221a;font-size:18px;
         display:flex;align-items:center;justify-content:center;transition:.15s}
   .send:hover{transform:scale(1.06)}
   .send:disabled{opacity:.35;cursor:default;transform:none}
+  .top .pill{max-width:640px}
+  body.home .top .pill{display:none}
 
-  .bubble{background:var(--panel);border-radius:16px;padding:17px 21px;
-          font-size:16px;line-height:1.6;max-width:62ch;color:var(--ink)}
-  .bubble b{color:var(--lime);font-weight:500}
+  /* ── landing ─────────────────────────────────────────── */
+  #home{max-width:720px;margin:0 auto;padding:13vh 24px 60px;text-align:center}
+  body:not(.home) #home{display:none}
+  .big{display:flex;align-items:center;justify-content:center;gap:16px;
+       font-size:44px;font-weight:500;letter-spacing:-.01em;margin:0 0 12px}
+  .big .dot{width:16px;height:16px;box-shadow:0 0 18px rgba(220,251,113,.55)}
+  .lede{font-size:17px;color:var(--mut);margin:0 0 34px}
+  .lede b{color:var(--ink);font-weight:500}
+  #home .pill{padding:8px 8px 8px 26px}
+  #home .pill input{font-size:18px;padding:12px 0}
+  #home .send{width:48px;height:48px}
+  .homescope{margin:16px 0 40px;font-size:12px;letter-spacing:.14em;
+             text-transform:uppercase;color:var(--mut-2);
+             font-variant-numeric:tabular-nums}
+  .micro{font-size:11px;letter-spacing:.19em;text-transform:uppercase;
+         color:var(--mut-2);font-weight:500;margin:0 0 12px}
+  .examples{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+  .ex{background:none;border:1px solid var(--line);color:var(--ink);
+      border-radius:999px;padding:8px 15px;font-size:13.5px;cursor:pointer;
+      text-align:left;transition:.15s}
+  .ex:hover{border-color:var(--lime);color:var(--lime)}
 
-  /* ── why / matched places ────────────────────────────── */
-  .why{margin:0 0 24px;padding:17px 20px;border-radius:13px;
-       background:var(--panel)}
-  .why.none{background:var(--panel-2)}
-  .why p{margin:9px 0 0;font-size:13.5px;color:var(--mut);line-height:1.65}
-  .chip{display:inline-flex;align-items:center;gap:8px;margin:9px 8px 0 0;
-        padding:6px 13px;border-radius:999px;background:var(--lime);
-        color:#17221a;font-size:13px;font-weight:500}
-  .chip .mm{font-family:var(--mm);font-size:15px;font-weight:600}
-  .chip .n{background:var(--lilac);color:#20182e;border-radius:999px;
-           padding:1px 8px;font-size:11px;font-variant-numeric:tabular-nums}
+  /* ── results page ────────────────────────────────────── */
+  #page{display:none;max-width:1180px;margin:0 auto;padding:0 30px 40px}
+  body:not(.home) #page{display:block}
 
-  .ans{margin:0 0 26px;padding:20px 22px;border-radius:14px;
+  .filters{display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+           padding:14px 0;border-bottom:1px solid var(--line-2)}
+  .fgroup{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .fgroup .fl{font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;
+              color:var(--mut-2);margin-right:4px}
+  .fchip{background:none;border:1px solid var(--line);color:var(--mut);
+         border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;
+         transition:.12s;white-space:nowrap}
+  .fchip:hover{color:var(--ink);border-color:rgba(232,237,239,.25)}
+  .fchip.on{background:var(--lime);border-color:var(--lime);color:#17221a}
+  .fchip .n{font-size:10.5px;opacity:.65;margin-left:5px;
+            font-variant-numeric:tabular-nums}
+  .fsel,.fdate{background:var(--panel-2);border:1px solid var(--line);
+               color:var(--ink);border-radius:8px;padding:5px 9px;font-size:12.5px}
+  .fdate{color-scheme:dark}
+  #custom{display:none;gap:6px;align-items:center;color:var(--mut-2);font-size:12px}
+  #custom.on{display:flex}
+  .clear{background:none;border:0;color:var(--mut);font-size:12px;cursor:pointer;
+         border-bottom:1px solid var(--line);padding:0}
+  .clear:hover{color:var(--lime);border-bottom-color:var(--lime)}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px;
+        padding-top:20px}
+  .stat{color:var(--mut-2);font-size:11.5px;letter-spacing:.14em;
+        text-transform:uppercase;margin:0 0 18px;font-variant-numeric:tabular-nums}
+  #err{color:#ff9d7a;font-size:14px;margin-bottom:16px}
+
+  .ans{margin:0 0 30px;padding:20px 22px;border-radius:14px;
     background:linear-gradient(180deg,rgba(220,251,113,.07),rgba(220,251,113,.02));
     border:1px solid rgba(220,251,113,.22)}
-  .ans.ref{background:var(--panel-2);border-color:var(--line)}
-  .ans.wait{background:var(--panel-2);border-color:var(--line)}
+  .ans.ref,.ans.wait{background:var(--panel-2);border-color:var(--line)}
   .ans .lab{font-size:11px;letter-spacing:.19em;text-transform:uppercase;
     color:var(--lime);margin:0 0 10px}
   .ans.ref .lab,.ans.wait .lab{color:var(--mut)}
-  .ans .body{margin:0;font-size:15px;line-height:1.72;color:var(--ink)}
-  .ans.ref .body{color:var(--mut);font-size:13.5px}
+  .ans .body{margin:0;font-size:15.5px;line-height:1.72;color:var(--ink)}
+  .ans.ref .body,.ans.wait .body{color:var(--mut);font-size:13.5px}
   .ans .cites{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
   .ans .cites a{font-size:11.5px;font-family:var(--mono);text-decoration:none;
     color:var(--lime);background:rgba(220,251,113,.09);padding:4px 10px;
     border-radius:20px;border:1px solid rgba(220,251,113,.2)}
   .ans .cites a:hover{background:rgba(220,251,113,.17)}
   .ans .foot{margin:13px 0 0;font-size:11px;color:var(--mut-2);line-height:1.6}
-  .card.cited{border-color:rgba(220,251,113,.42)}
-  .card.cited .rk{color:var(--lime)}
-  .card.cited .rk::before{content:"["}
-  .card.cited .rk::after{content:"]"}
-  .stat{color:var(--mut-2);font-size:11.5px;letter-spacing:.14em;
-        text-transform:uppercase;margin:0 0 14px;
-        font-variant-numeric:tabular-nums}
 
-  /* ── result cards ────────────────────────────────────── */
-  .card{background:var(--panel);border-radius:14px;padding:19px 22px;
-        margin:0 0 13px;border:1px solid transparent}
-  .chead{display:flex;gap:14px;align-items:baseline}
-  .rk{font-family:var(--mono);font-size:12px;color:var(--mut-2);min-width:2.2em;
-      font-variant-numeric:tabular-nums;padding-top:5px}
+  /* ── a result ────────────────────────────────────────── */
+  .res{padding:4px 0 26px;margin:0 0 22px;border-bottom:1px solid var(--line-2)}
+  .res:last-child{border-bottom:0}
+  .rline{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;
+         color:var(--mut);font-variant-numeric:tabular-nums}
+  .rline .ol{color:var(--ink);font-weight:500;letter-spacing:.04em;
+             text-transform:uppercase;font-size:11px}
+  .rline .rk{font-family:var(--mono);color:var(--mut-2)}
+  .rline .cite{font-family:var(--mono);font-size:11px;color:#17221a;
+               background:var(--lime);border-radius:20px;padding:1px 8px}
   /* Burmese on a dark field: diacritics stack above AND below and thin out
      when reversed out of black, so weight stays at 600/500 (never light) and
      line-height runs well above what Latin needs. */
-  .ti{font-family:var(--mm);font-size:19px;line-height:2.15;font-weight:600;
-      flex:1;overflow-wrap:anywhere;word-break:normal;color:var(--ink)}
-  .meta{display:flex;gap:15px;flex-wrap:wrap;color:var(--mut);font-size:12px;
-        margin-top:9px;font-variant-numeric:tabular-nums;align-items:center}
-  .meta .ol{color:var(--ink);font-weight:500;letter-spacing:.04em;
-            text-transform:uppercase;font-size:11px}
-  .meta .cat{font-family:var(--mm);font-size:14px;font-weight:500}
-  .src{color:var(--mut);font-size:12px;text-decoration:none;
-       border-bottom:1px solid var(--line)}
-  .src:hover{color:var(--lime);border-bottom-color:var(--lime)}
+  .ti{display:block;font-family:var(--mm);font-size:19px;line-height:2.1;
+      font-weight:600;color:var(--ink);text-decoration:none;margin-top:4px;
+      overflow-wrap:anywhere;word-break:normal}
+  .ti:hover{color:var(--lime)}
   /* Clamp by LINES, never by pixel height: a max-height cut slices through
-     a row of Burmese and leaves half-drawn diacritics along the card edge.
+     a row of Burmese and leaves half-drawn diacritics along the edge.
      Colour is lifted off --mut because stacked marks thin out on dark. */
-  .sn{font-family:var(--mm);font-size:16px;line-height:2.25;font-weight:400;
-      margin-top:12px;color:#AEBEC6;overflow-wrap:anywhere;word-break:normal;
-      display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;
+  .sn{font-family:var(--mm);font-size:15.5px;line-height:2.2;font-weight:400;
+      color:#AEBEC6;overflow-wrap:anywhere;word-break:normal;
+      display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
       overflow:hidden}
-  .scores{display:flex;gap:18px;flex-wrap:wrap;margin-top:13px;font-size:11.5px;
-          font-family:var(--mono);color:var(--mut-2);
-          font-variant-numeric:tabular-nums;
-          border-top:1px solid var(--line-2);padding-top:11px}
-  .scores b{color:var(--lime);font-weight:500}
-  .scores .on b{color:var(--lime)}
-  .hum{margin-top:11px;font-size:11.5px;color:var(--mut-2);display:flex;
+  .hum{margin-top:10px;font-size:11.5px;color:var(--mut-2);display:flex;
        flex-wrap:wrap;gap:7px;align-items:center}
   .hum .hl{font-family:var(--mono);font-size:11px;color:var(--ink);
        background:rgba(232,237,239,.07);padding:3px 9px;border-radius:20px}
   .hum .hl.lo{color:var(--mut-2);background:none;
        border:1px dashed rgba(232,237,239,.16)}
-  .hum .hnote{color:var(--mut-2)}
-  .hum code{font-family:var(--mono);font-size:11px;color:var(--mut)}
+  .scores{margin-left:auto;font-family:var(--mono);font-size:11px;
+          color:var(--mut-2)}
+  .scores b{color:var(--lime);font-weight:500}
 
-  /* ── footer ──────────────────────────────────────────── */
-  .foot{border-top:1px solid var(--line);padding:17px 30px;font-size:13px;
-        color:var(--mut);flex:none}
-  .foot button{background:none;border:0;color:var(--ink);font-family:var(--ui);
-               font-size:13px;cursor:pointer;padding:0;
-               border-bottom:1px solid var(--mut)}
-  .foot button:hover{color:var(--lime);border-bottom-color:var(--lime)}
-  #browse{display:none;padding:18px 30px 26px;border-top:1px solid var(--line-2);
-          font-size:13px;color:var(--mut);line-height:1.8;flex:none;
-          max-height:40vh;overflow-y:auto}
-  #browse.on{display:block}
-  #browse h4{margin:0 0 9px;font-size:11px;letter-spacing:.17em;
-             text-transform:uppercase;color:var(--mut-2);font-weight:500}
-  #browse .g{font-family:var(--mm);font-size:14px;color:var(--ink)}
-  #browse code{font-family:var(--mono);font-size:11.5px;color:var(--lime)}
-  #err{color:#ff9d7a;font-size:14px;margin-bottom:16px}
+  /* ── side column ─────────────────────────────────────── */
+  .side{font-size:13px;color:var(--mut);line-height:1.65}
+  .sbox{background:var(--panel-2);border-radius:13px;padding:17px 19px;margin:0 0 16px}
+  .sbox p{margin:8px 0 0}
+  .chip{display:inline-flex;align-items:center;gap:8px;margin:9px 8px 0 0;
+        padding:5px 12px;border-radius:999px;background:var(--lime);
+        color:#17221a;font-size:12.5px;font-weight:500}
+  .chip .mm{font-family:var(--mm);font-size:14px;font-weight:600}
+  .chip .n{background:var(--lilac);color:#20182e;border-radius:999px;
+           padding:1px 8px;font-size:11px;font-variant-numeric:tabular-nums}
+  .side code{font-family:var(--mono);font-size:11.5px;color:var(--lime)}
+  .side .g{font-family:var(--mm);font-size:13.5px;color:var(--ink)}
+  .side b{color:var(--ink);font-weight:500}
+
+  .empty{padding:30px 0;color:var(--mut);font-size:15px}
 
   @media (max-width:900px){
-    .panes{grid-template-columns:1fr}
-    .left{border-right:0;border-bottom:1px solid var(--line);padding:26px 20px}
-    .stream{padding:24px 20px 10px}
-    .composer{padding:14px 20px 20px}
-    .top,.foot{padding-left:20px;padding-right:20px}
-    .lede{font-size:18px;margin-bottom:30px}
-    .status{font-size:10px;max-width:11ch}
+    .top{padding:12px 16px;gap:12px;flex-wrap:wrap}
+    .top .pill{order:3;max-width:none}
+    .status{display:none}
+    #page{padding:0 16px 30px}
+    #updlog,#updlog.on{padding-left:16px;padding-right:16px}
+    .cols{grid-template-columns:minmax(0,1fr);gap:10px}
+    .top .pill{width:100%;flex:1 0 100%}
+    .topr{gap:10px}
+    .big{font-size:32px}
+    #home{padding-top:8vh}
+    .filters{gap:12px}
+    .scores{display:none}
   }
 </style>
 </head>
-<body>
-<div class="shell">
+<body class="home">
 
-  <div class="top">
-    <div class="brand"><span class="dot"></span>MyHumNews</div>
-    <div class="topr">
-      <div class="status" id="scope">loading&hellip;</div>
-      <button class="upd" type="button" id="upd" hidden>Fetch latest news</button>
+<div class="top">
+  <a class="brand" href="./" id="homelink"><span class="dot"></span>MyHumNews</a>
+  <form class="pill" id="ftop">
+    <input type="text" id="qtop" autocomplete="off" placeholder="Search Myanmar news in English">
+    <button class="send" type="submit" aria-label="Search">&rarr;</button>
+  </form>
+  <div class="topr">
+    <div class="status" id="scope">loading&hellip;</div>
+    <button class="upd" type="button" id="upd" hidden>Fetch latest news</button>
+  </div>
+</div>
+<div id="updlog"></div>
+
+<!-- landing -->
+<div id="home">
+  <div class="big"><span class="dot"></span>MyHumNews</div>
+  <p class="lede">Search Burmese news in English. <b>Nothing is translated</b>:
+    the articles are ranked by meaning across languages.</p>
+  <form class="pill" id="fhome">
+    <input type="text" id="qhome" autocomplete="off" autofocus
+           placeholder="e.g. airstrikes on schools in Sagaing">
+    <button class="send" type="submit" aria-label="Search">&rarr;</button>
+  </form>
+  <div class="homescope" id="homescope"></div>
+  <p class="micro">Questions from the evaluation set</p>
+  <div class="examples" id="examples"></div>
+</div>
+
+<!-- results -->
+<div id="page">
+  <div class="filters" id="filters">
+    <div class="fgroup" id="flabels"><span class="fl">Labels</span></div>
+    <div class="fgroup" id="foutlets"><span class="fl">Outlet</span></div>
+    <div class="fgroup">
+      <span class="fl">Date</span>
+      <select class="fsel" id="frange">
+        <option value="any">Any time</option>
+        <option value="w">Past week</option>
+        <option value="m">Past month</option>
+        <option value="y">Past year</option>
+        <option value="custom">Custom range&hellip;</option>
+      </select>
+      <span id="custom"><input class="fdate" type="date" id="ffrom"> to
+        <input class="fdate" type="date" id="fto"></span>
+    </div>
+    <button class="clear" type="button" id="fclear" hidden>Clear filters</button>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div id="err" hidden></div>
+      <div class="stat" id="stat"></div>
+      <div class="ans" id="answer" hidden></div>
+      <div id="out"></div>
+    </div>
+    <div class="side">
+      <div class="sbox" id="why" hidden></div>
+      <div class="sbox" id="about"></div>
     </div>
   </div>
-  <div id="updlog"></div>
-
-  <div class="panes">
-    <div class="left">
-      <p class="lede">It searches Burmese news in English, <em>and translates nothing.</em></p>
-      <p class="micro">Try asking</p>
-      <ul class="qlist" id="qlist"></ul>
-    </div>
-
-    <div class="right">
-      <div class="stream" id="stream">
-        <div id="intro">
-          <div class="bubble">Ask in English and I will rank Burmese news articles
-            by meaning, with <b>no translation step</b> anywhere. Pick one on the
-            left, or type your own below.</div>
-        </div>
-        <div id="err" hidden></div>
-        <div id="why" hidden></div>
-        <div class="stat" id="stat" hidden></div>
-        <div class="ans" id="answer" hidden></div>
-        <div id="out"></div>
-      </div>
-
-      <div class="composer">
-        <form class="pill" id="f">
-          <input type="text" id="q" autocomplete="off" autofocus
-                 placeholder="Ask about Myanmar in English">
-          <button class="send" type="submit" id="go" aria-label="Search">&rarr;</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div class="foot">
-    Rather just browse? <button type="button" id="bt">What is actually in here &darr;</button>
-  </div>
-  <div id="browse"></div>
 </div>
 
 <script>
 let META = null;
+let SEQ = 0;                       // drops responses to superseded queries
+const S = {q:"", labels:new Set(), outlets:new Set(), range:"any", from:"", to:""};
+
+const OUTLET_NAME = {dvb_burmese:"DVB", rfa_burmese:"RFA",
+  myanmar_now_burmese:"Myanmar Now", bbc_burmese:"BBC", irrawaddy_burmese:"Irrawaddy"};
+const LABEL_NAME = {context:"Context", shock_event:"Shock event",
+  displacement:"Displacement", casualties:"Casualties"};
+const $ = id => document.getElementById(id);
 
 function esc(s){ return (s||"").replace(/[&<>"]/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function ymd(s){ return s && s.length === 8 ? s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6) : s; }
+function ago(days){ const d = new Date(Date.now() - days*864e5);
+  return d.toISOString().slice(0,10); }
 
 function showScope(){
-  document.getElementById("scope").innerHTML =
-    META.n_indexed.toLocaleString() + " articles &middot; 2021-02 &rarr; "
-    + esc(META.newest || "");
+  const f = META.facets || {};
+  const txt = META.n_indexed.toLocaleString() + " articles &middot; "
+    + esc(ymd(f.date_min || "").slice(0,7)) + " &rarr; " + esc(META.newest || "");
+  $("scope").innerHTML = txt;
+  $("homescope").innerHTML = txt;
 }
 
+// ── filters ────────────────────────────────────────────────────────────
+function filterPayload(){
+  const f = {};
+  if (S.labels.size) f.labels = [...S.labels];
+  if (S.outlets.size) f.outlets = [...S.outlets];
+  const r = {w:7, m:31, y:365}[S.range];
+  if (r) f.date_from = ago(r);
+  if (S.range === "custom"){ if (S.from) f.date_from = S.from; if (S.to) f.date_to = S.to; }
+  return f;
+}
+
+function renderFilters(){
+  const f = META.facets || {labels:[], outlets:[]};
+  $("flabels").innerHTML = '<span class="fl">Labels</span>' + f.labels.map(l =>
+    '<button type="button" class="fchip' + (S.labels.has(l.id) ? " on" : "")
+    + '" data-k="labels" data-v="' + esc(l.id) + '" title="predicted by the HumSet classifier">'
+    + esc(LABEL_NAME[l.id] || l.id) + '<span class="n">' + l.n.toLocaleString()
+    + '</span></button>').join("");
+  $("foutlets").innerHTML = '<span class="fl">Outlet</span>' + f.outlets.map(o =>
+    '<button type="button" class="fchip' + (S.outlets.has(o.id) ? " on" : "")
+    + '" data-k="outlets" data-v="' + esc(o.id) + '">'
+    + esc(OUTLET_NAME[o.id] || o.id) + '<span class="n">' + o.n.toLocaleString()
+    + '</span></button>').join("");
+  document.querySelectorAll(".fchip").forEach(b => b.onclick = () => {
+    const set = S[b.dataset.k], v = b.dataset.v;
+    set.has(v) ? set.delete(v) : set.add(v);
+    renderFilters(); run();
+  });
+  $("frange").value = S.range;
+  $("custom").classList.toggle("on", S.range === "custom");
+  $("ffrom").value = S.from; $("fto").value = S.to;
+  if (f.date_min){ $("ffrom").min = $("fto").min = ymd(f.date_min); }
+  if (f.date_max){ $("ffrom").max = $("fto").max = ymd(f.date_max); }
+  $("fclear").hidden = !(S.labels.size || S.outlets.size || S.range !== "any");
+}
+
+$("frange").onchange = e => { S.range = e.target.value; renderFilters();
+  if (S.range !== "custom") run(); };
+$("ffrom").onchange = e => { S.from = e.target.value; run(); };
+$("fto").onchange = e => { S.to = e.target.value; run(); };
+$("fclear").onclick = () => { S.labels.clear(); S.outlets.clear();
+  S.range = "any"; S.from = S.to = ""; renderFilters(); run(); };
+
+// ── URL state: a search is a shareable link ───────────────────────────
+function toURL(){
+  const p = new URLSearchParams();
+  if (S.q) p.set("q", S.q);
+  if (S.labels.size) p.set("labels", [...S.labels].join(","));
+  if (S.outlets.size) p.set("outlets", [...S.outlets].join(","));
+  if (S.range !== "any") p.set("date", S.range);
+  if (S.range === "custom"){ if (S.from) p.set("from", S.from); if (S.to) p.set("to", S.to); }
+  const s = p.toString();
+  return location.pathname + (s ? "?" + s : "");
+}
+function fromURL(){
+  const p = new URLSearchParams(location.search);
+  S.q = p.get("q") || "";
+  S.labels = new Set((p.get("labels") || "").split(",").filter(Boolean));
+  S.outlets = new Set((p.get("outlets") || "").split(",").filter(Boolean));
+  S.range = p.get("date") || "any";
+  S.from = p.get("from") || ""; S.to = p.get("to") || "";
+}
+
+// ── update button ──────────────────────────────────────────────────────
 // The crawl takes minutes (a polite 2s per article), so the server runs it in
 // the background and the page polls GET /update until it finishes.
 async function startUpdate(){
-  const b = document.getElementById("upd");
+  const b = $("upd");
   b.disabled = true; b.textContent = "Fetching…";
   try{ await fetch("update", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"}); }
   catch(e){}
@@ -277,7 +370,7 @@ async function startUpdate(){
 async function pollUpdate(){
   let s;
   try{ s = await (await fetch("update")).json(); }catch(e){ return; }
-  const b = document.getElementById("upd"), log = document.getElementById("updlog");
+  const b = $("upd"), log = $("updlog");
   if (s.log && s.log.length){
     log.classList.add("on");
     log.innerHTML = s.log.map(esc).join("<br>");
@@ -291,166 +384,166 @@ async function pollUpdate(){
   b.disabled = false;
   b.textContent = "Fetch latest news";
   if (s.finished){
-    try{ META = await (await fetch("meta")).json(); showScope(); }catch(e){}
+    try{ META = await (await fetch("meta")).json(); showScope(); renderFilters(); renderAbout(); }catch(e){}
     if (s.error) log.innerHTML += "<br>" + esc("Update failed: " + s.error);
   }
 }
 
+// ── boot ───────────────────────────────────────────────────────────────
 async function boot(){
   try{
     META = await (await fetch("meta")).json();
   }catch(e){
-    document.getElementById("scope").textContent = "SERVER UNREACHABLE";
+    $("scope").textContent = "SERVER UNREACHABLE";
+    $("homescope").textContent = "server unreachable";
     return;
   }
-  const n = META.n_indexed.toLocaleString();
-  // The scope limit lives in the status line, where the reference puts
-  // "ONLINE" — it stays visible without needing a banner.
   showScope();
   if (META.can_update) {
-    const b = document.getElementById("upd");
+    const b = $("upd");
     b.hidden = false;
     b.onclick = startUpdate;
     pollUpdate();          // a job may already be running from another tab
   }
+  $("examples").innerHTML = (META.examples || []).map(e =>
+    '<button class="ex" type="button" data-q="' + esc(e.question) + '">'
+    + esc(e.question) + '</button>').join("");
+  document.querySelectorAll(".ex").forEach(b => b.onclick = () => go(b.dataset.q));
+  renderAbout();
+}
 
-  document.getElementById("qlist").innerHTML = (META.examples || []).map(e =>
-    '<li><button class="qrow" type="button" data-q="' + esc(e.question) + '">'
-    + '<span class="qt">' + esc(e.question) + '</span>'
-    + '<span class="qid">' + esc(e.qid) + '</span>'
-    + '<span class="arr">&rarr;</span></button></li>').join("");
-  document.querySelectorAll(".qrow").forEach(b => b.onclick = () => {
-    document.getElementById("q").value = b.dataset.q;
-    run();
-  });
+function renderAbout(){
+  const m = META.manifest || {}, f = META.facets || {};
+  $("about").innerHTML = '<p class="micro" style="margin:0">About this index</p>'
+    + '<p>' + META.n_indexed.toLocaleString() + ' Burmese articles from <b>5 Myanmar '
+    + 'news outlets</b>, ' + esc(ymd(f.date_min || "")) + ' to ' + esc(META.newest || "")
+    + ', embedded with <code>' + esc(m.model || "?") + '</code> ('
+    + esc(m.pooling || "?") + ', ' + (m.max_len || "?") + ' tokens).'
+    + (META.can_update ? ' <b>Fetch latest news</b> adds articles published since the newest one.' : '')
+    + '</p><p>Labels are predicted by the HumSet classifier. Dashed labels are '
+    + 'low confidence and are not offered as filters.</p>'
+    + '<p class="micro" style="margin:14px 0 0">Gazetteer &middot; ' + META.n_places
+    + ' place names</p><p class="g">' + (META.places || []).map(esc).join(" &middot; ") + '</p>';
+}
 
-  const m = META.manifest || {};
-  document.getElementById("browse").innerHTML =
-    '<h4>The index</h4>' + n + ' articles from <b>5 Myanmar news outlets</b>'
-    + ', published <b>January 2025 onward</b>, ' + (m.min_chars || "?")
-    + '+ characters, embedded with <code>' + esc(m.model || "?") + '</code> ('
-    + (m.pooling || "?") + ', ' + (m.max_len || "?") + ' tokens).<br>'
-    + 'The full dataset reaches back to Feb 2021, but this index is deliberately '
-    + 'frozen at the initial corpus &mdash; <b>questions about 2021&ndash;2024 will fail</b>.'
-    + '<h4 style="margin-top:17px">Gazetteer &mdash; ' + META.n_places
-    + ' verified place names</h4><span class="g">'
-    + (META.places || []).map(esc).join(" &middot; ") + '</span>';
+// ── search ─────────────────────────────────────────────────────────────
+function go(q){
+  S.q = (q || "").trim();
+  if (!S.q) return;
+  run();
 }
 
 function renderWhy(d){
-  const el = document.getElementById("why");
+  const el = $("why");
   el.hidden = false;
   if(!d.matched.length){
-    el.className = "why none";
-    el.innerHTML = '<p class="micro" style="color:var(--mut-2)">No place matched</p>'
-      + '<p>No place name in your question is in the gazetteer, so <b>only the '
-      + 'dense cross-lingual score is used</b> — there is no lexical match. '
-      + 'Ranking is BGE-M3 similarity alone.</p>';
+    el.innerHTML = '<p class="micro" style="margin:0">No place matched</p>'
+      + '<p>No place in the question is in the gazetteer, so ranking is '
+      + 'BGE-M3 cross-lingual similarity alone.</p>';
     return;
   }
-  el.className = "why";
-  el.innerHTML = '<p class="micro">Matched place names &mdash; English &rarr; Burmese</p>'
+  el.innerHTML = '<p class="micro" style="margin:0">Places matched, English &rarr; Burmese</p>'
     + d.matched.map(m => '<span class="chip">' + esc(m.english) + ' &rarr; '
         + '<span class="mm">' + esc(m.match_form) + '</span>'
         + '<span class="n">' + m.n_docs.toLocaleString() + '</span></span>').join("")
-    + '<p>' + d.n_lexical.toLocaleString() + ' of ' + d.n_indexed.toLocaleString()
-    + ' articles contain at least one of these and received +' + d.alpha
-    + '. The suffix is required: a bare short Burmese name is a substring of '
-    + 'common words.</p>';
+    + '<p>' + d.n_lexical.toLocaleString() + ' articles contain one of these and get +'
+    + d.alpha + ' on top of the similarity score.</p>';
 }
 
-function card(r){
-  return '<div class="card" data-rank="' + r.rank + '">'
-    + '<div class="chead"><span class="rk">' + r.rank + '</span>'
-    + '<span class="ti">' + esc(r.title || "(no title)") + '</span></div>'
-    + '<div class="meta"><span class="ol">' + esc(r.outlet) + '</span>'
+function result(r){
+  return '<div class="res" data-rank="' + r.rank + '">'
+    + '<div class="rline"><span class="rk">' + r.rank + '</span>'
+    + '<span class="ol">' + esc(OUTLET_NAME[r.outlet] || r.outlet) + '</span>'
     + '<span>' + esc(r.published || "no date") + '</span>'
-    + (r.category ? '<span class="cat">' + esc(r.category) + '</span>' : "")
-    + '<a class="src" href="' + esc(r.url) + '" target="_blank" rel="noopener">original &nearr;</a>'
-    + '</div>'
+    + '<span class="citeslot"></span>'
+    + '<span class="scores" title="cosine similarity + place bonus">score <b>'
+    + r.score.toFixed(3) + '</b>' + (r.lexical ? ' &middot; +' + r.bonus.toFixed(2) + ' place' : '')
+    + '</span></div>'
+    + '<a class="ti" href="' + esc(r.url) + '" target="_blank" rel="noopener">'
+    + esc(r.title || "(no title)") + '</a>'
     + (r.snippet ? '<div class="sn">' + esc(r.snippet) + '</div>' : "")
-    + '<div class="scores">'
-    + '<span>score <b>' + r.score.toFixed(4) + '</b></span>'
-    + '<span>cosine <b>' + r.dense.toFixed(4) + '</b></span>'
-    + '<span class="' + (r.lexical ? "on" : "") + '">bonus <b>'
-    + (r.lexical ? "+" + r.bonus.toFixed(2) + " place matched" : "0 no place match")
-    + '</b></span></div>'
     + hum(r.humanitarian)
     + '</div>';
 }
 
 // The two label sets are kept apart because predict_corpus.py keeps them
 // apart: humanitarian_access (16 gold positives, kappa 0.091 between
-// annotators) and information_communication (6) are excluded from the
-// trusted set and shown dashed, never as plain labels.
+// annotators) and information_communication (6) are shown dashed, never as
+// plain labels.
 function hum(h){
   if(!h) return '';
   const ok = (h.labels || []), lo = (h.low || []);
-  if(!ok.length && !lo.length)
-    return '<div class="hum"><span class="hnote">no humanitarian label '
-      + 'above threshold</span></div>';
+  if(!ok.length && !lo.length) return '';
   return '<div class="hum">'
     + ok.map(l => '<span class="hl">' + esc(l) + '</span>').join("")
-    + lo.map(l => '<span class="hl lo" title="excluded from the trusted set: '
-        + 'too few gold positives, and no agreed annotator boundary">'
-        + esc(l) + ' ?</span>').join("")
-    + (lo.length ? '<span class="hnote">dashed = low confidence</span>' : "")
+    + lo.map(l => '<span class="hl lo" title="low confidence: too few gold '
+        + 'positives, and no agreed annotator boundary">' + esc(l) + ' ?</span>').join("")
     + '</div>';
 }
 
-async function run(){
-  const q = document.getElementById("q").value.trim();
-  if(!q) return;
-  const go = document.getElementById("go"), err = document.getElementById("err");
-  go.disabled = true; err.hidden = true;
-  document.getElementById("answer").hidden = true;   // drop the previous one
-  const intro = document.getElementById("intro");
-  if(intro) intro.remove();
+async function run(push = true){
+  if(!S.q) return;
+  const seq = ++SEQ;
+  document.body.classList.remove("home");
+  $("qtop").value = S.q;
+  renderFilters();
+  if (push && toURL() !== location.pathname + location.search)
+    history.pushState(null, "", toURL());
+  document.title = S.q + " · MyHumNews";
+  const err = $("err");
+  err.hidden = true;
+  $("answer").hidden = true;
+  $("stat").textContent = "searching…";
+  const filters = filterPayload();
   try{
     const res = await fetch("search", {method:"POST",
-      headers:{"Content-Type":"application/json"}, body: JSON.stringify({q, k:20})});
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({q:S.q, k:20, filters})});
     if(!res.ok) throw new Error(await res.text());
     const d = await res.json();
+    if (seq !== SEQ) return;
     renderWhy(d);
-    const s = document.getElementById("stat");
-    s.hidden = false;
-    s.textContent = "top " + d.results.length + " of "
-      + d.n_indexed.toLocaleString() + " · " + d.took_ms + " ms";
-    document.getElementById("out").innerHTML = d.results.map(card).join("");
-    document.getElementById("stream").scrollTop = 0;
-    ask(q);                      // not awaited: sources should not wait on it
+    const filtered = d.n_match < d.n_indexed;
+    $("stat").textContent = "top " + d.results.length + " of "
+      + d.n_match.toLocaleString() + (filtered ? " matching filters" : " articles")
+      + " · " + d.took_ms + " ms";
+    $("out").innerHTML = d.results.length ? d.results.map(result).join("")
+      : '<div class="empty">No articles match these filters.</div>';
+    window.scrollTo(0, 0);
+    if (d.results.length) ask(S.q, filters, seq);
   }catch(e){
+    if (seq !== SEQ) return;
     err.hidden = false; err.textContent = "search failed: " + e.message;
-  }finally{
-    go.disabled = false;
+    $("stat").textContent = "";
   }
 }
 
-// Generation is a SECOND request, deliberately. /search is local and ~0.4s;
+// Generation is a SECOND request, deliberately. /search is local and fast;
 // /answer costs a Gemini round trip, so the sources render first and the
 // answer arrives into the space above them. k=8 matches what
 // rag/eval/eval_answers.py measured -- a demo that generates from a
 // different number of passages than the published numbers is a lie.
 const GEN_K = 8;
 
-async function ask(q){
-  const el = document.getElementById("answer");
+async function ask(q, filters, seq){
+  const el = $("answer");
   el.hidden = false;
   el.className = "ans wait";
   el.innerHTML = '<p class="lab">reading the Burmese sources&hellip;</p>'
-    + '<p class="body" style="color:var(--mut)">asking the model whether these '
-    + 'passages actually answer the question.</p>';
+    + '<p class="body">asking the model whether the top ' + GEN_K
+    + ' articles actually answer the question.</p>';
   try{
     const res = await fetch("answer", {method:"POST",
       headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({q, k: GEN_K})});
+      body: JSON.stringify({q, k: GEN_K, filters})});
     const d = await res.json();
+    if (seq !== SEQ) return;
 
     if(d.error){
       el.className = "ans ref";
       el.innerHTML = '<p class="lab">no answer generated</p>'
         + '<p class="body">' + esc(d.error) + '</p>'
-        + '<p class="foot">Retrieval still works. Generation needs '
+        + '<p class="foot">Search still works. Generation needs '
         + 'GEMINI_API_KEY in .env &mdash; see rag/generate.py.</p>';
       return;
     }
@@ -461,12 +554,10 @@ async function ask(q){
       // distributions overlap completely -- so refusing is the generator's
       // job and worth showing plainly rather than as an error.
       el.className = "ans ref";
-      el.innerHTML = '<p class="lab">nothing here answers that</p>'
+      el.innerHTML = '<p class="lab">no answer in these articles</p>'
         + '<p class="body">' + esc(d.unsupported_reason
-            || "The retrieved passages do not support an answer.") + '</p>'
-        + '<p class="foot">The articles below were still the closest matches. '
-        + 'Similarity alone cannot reject an out-of-scope question, so the '
-        + 'generator is asked to judge support before answering.</p>';
+            || "The top articles do not support an answer.") + '</p>'
+        + '<p class="foot">The results below are still the closest matches.</p>';
       return;
     }
 
@@ -478,33 +569,38 @@ async function ask(q){
       + '<p class="body">' + esc(d.answer) + '</p>'
       + (cites ? '<div class="cites">' + cites + '</div>' : "")
       + '<p class="foot">Generated from the top ' + d.n_passages
-      + ' passages, cited by number. '
+      + ' results, cited by number. '
       + (d.invalid_citations && d.invalid_citations.length
-          ? '<b>' + d.invalid_citations.length + ' invalid citation(s)</b> &mdash; '
+          ? '<b>' + d.invalid_citations.length + ' invalid citation(s)</b>: '
             + 'the model named a passage it was not given.'
           : 'No invalid citations.')
-      + ' Not verified against the Burmese by a human.</p>';
+      + ' Not checked against the Burmese by a human.</p>';
 
-    // Mark the cards the answer actually leaned on.
+    // Mark the results the answer actually leaned on.
     (d.citations || []).forEach(n => {
-      const c = document.querySelector('.card[data-rank="' + n + '"]');
-      if(c) c.classList.add("cited");
+      const c = document.querySelector('.res[data-rank="' + n + '"] .citeslot');
+      if(c) c.outerHTML = '<span class="cite">cited [' + n + ']</span>';
     });
   }catch(e){
+    if (seq !== SEQ) return;
     el.className = "ans ref";
     el.innerHTML = '<p class="lab">generation failed</p>'
       + '<p class="body">' + esc(e.message) + '</p>';
   }
 }
 
-document.getElementById("f").onsubmit = e => { e.preventDefault(); run(); };
-document.getElementById("bt").onclick = () =>
-  document.getElementById("browse").classList.toggle("on");
+$("fhome").onsubmit = e => { e.preventDefault(); go($("qhome").value); };
+$("ftop").onsubmit = e => { e.preventDefault(); go($("qtop").value); };
+$("homelink").onclick = e => { e.preventDefault(); SEQ++; S.q = "";
+  history.pushState(null, "", location.pathname); document.body.classList.add("home");
+  document.title = "MyHumNews search"; $("qhome").value = ""; $("qhome").focus(); };
+window.onpopstate = () => { fromURL();
+  if (S.q) run(false);
+  else { SEQ++; document.body.classList.add("home"); document.title = "MyHumNews search"; } };
 
-// ?q=... runs a query on load, so a search is a shareable link.
 boot().then(() => {
-  const q = new URLSearchParams(location.search).get("q");
-  if(q){ document.getElementById("q").value = q; run(); }
+  fromURL();
+  if (S.q) run(false);
 });
 </script>
 </body>

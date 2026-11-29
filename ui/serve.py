@@ -122,6 +122,9 @@ def load_examples(path: str, n: int = 6) -> list[dict]:
 
 
 HUM: dict[str, dict] = {}
+# Trusted labels a search can filter on. `other` is left out: it means "no
+# humanitarian content", which nobody searches a humanitarian index for.
+FILTER_LABELS = ["context", "shock_event", "displacement", "casualties"]
 
 
 def load_humanitarian(path: str) -> int:
@@ -256,7 +259,75 @@ class Index:
             for d in labels:
                 HUM[d["url"]] = {"labels": d.get("labels_filter") or [],
                                  "low": d.get("low_confidence") or []}
+            if hasattr(self, "f_date"):
+                d, o, l = self._facet_rows(list(meta))
+                self.f_date = np.concatenate([self.f_date, d])
+                self.f_outlet = np.concatenate([self.f_outlet, o])
+                self.f_lab = np.concatenate([self.f_lab, l])
             self.n_indexed = len(self.meta)
+
+    # ── filters ─────────────────────────────────────────────────────────
+    # One small array per facet, built once, so a filter is a vector mask
+    # over 134k rows rather than a Python loop per query. Labels come from
+    # `labels_filter` only: humanitarian_access and information_communication
+    # are not offered as filters, for the reason load_humanitarian gives.
+    def _facet_rows(self, meta: list[dict]):
+        date = np.zeros(len(meta), np.int32)
+        outlet = np.zeros(len(meta), np.int16)
+        lab = np.zeros(len(meta), np.uint8)
+        for i, m in enumerate(meta):
+            d = (m.get("published_date") or "")[:10].replace("-", "")
+            date[i] = int(d) if len(d) == 8 and d.isdigit() else 0
+            o = m.get("outlet") or ""
+            if o not in self.outlet_id:
+                self.outlet_id[o] = len(self.outlet_id)
+            outlet[i] = self.outlet_id[o]
+            for l in humanitarian_labels(m["url"])["labels"]:
+                if l in FILTER_LABELS:
+                    lab[i] |= 1 << FILTER_LABELS.index(l)
+        return date, outlet, lab
+
+    def build_facets(self) -> None:
+        """Call after load_humanitarian, which fills the labels it reads."""
+        self.outlet_id: dict[str, int] = {}
+        with self.lock:
+            self.f_date, self.f_outlet, self.f_lab = self._facet_rows(self.meta)
+
+    def facet_counts(self) -> dict:
+        with self.lock:
+            date, outlet, lab = self.f_date, self.f_outlet, self.f_lab
+        names = {v: k for k, v in self.outlet_id.items()}
+        oc = np.bincount(outlet, minlength=len(names))
+        ok = date[date > 0]
+        return {
+            "outlets": [{"id": names[i], "n": int(oc[i])}
+                        for i in np.argsort(-oc) if oc[i]],
+            "labels": [{"id": l, "n": int(((lab >> b) & 1).sum())}
+                       for b, l in enumerate(FILTER_LABELS)],
+            "date_min": str(int(ok.min())) if len(ok) else "",
+            "date_max": str(int(ok.max())) if len(ok) else "",
+        }
+
+    def _mask(self, filters: dict | None, date, outlet, lab):
+        """Rows allowed by the filters, or None when nothing is filtered.
+        Labels are OR-ed: "casualties or displacement" is the useful
+        question; AND over four sparse labels mostly returns nothing."""
+        if not filters:
+            return None
+        mask = np.ones(len(date), bool)
+        labs = [l for l in filters.get("labels") or [] if l in FILTER_LABELS]
+        if labs:
+            bits = sum(1 << FILTER_LABELS.index(l) for l in labs)
+            mask &= (lab & bits) > 0
+        outs = [self.outlet_id[o] for o in filters.get("outlets") or []
+                if o in self.outlet_id]
+        if outs:
+            mask &= np.isin(outlet, outs)
+        for key, op in (("date_from", np.greater_equal), ("date_to", np.less_equal)):
+            v = str(filters.get(key) or "").replace("-", "")[:8]
+            if len(v) == 8 and v.isdigit():
+                mask &= op(date, int(v))
+        return None if mask.all() else mask
 
     def newest(self) -> str:
         """Newest published date in the index, so the page can say how
@@ -355,11 +426,14 @@ class Index:
                 out.append(c)
         return out
 
-    def search(self, question: str, k: int = 20, alpha: float = ALPHA) -> dict:
+    def search(self, question: str, k: int = 20, alpha: float = ALPHA,
+               filters: dict | None = None) -> dict:
         qvec = embed.encode([question], max_len=64, batch=1)[0]
         with self.lock:                # one consistent view across an update
             live_vecs, live_hits = self.live_vecs, self.live_hits
             meta, snip = self.meta, self.snip
+            facets = ((self.f_date, self.f_outlet, self.f_lab)
+                      if hasattr(self, "f_date") else None)
         dense = self.vecs @ qvec                       # cosine: both L2-normed
         if len(live_vecs):
             dense = np.concatenate([dense, live_vecs @ qvec])
@@ -371,8 +445,14 @@ class Index:
         else:
             lex = np.zeros(len(dense), dtype=bool)
         score = dense + alpha * lex
+        mask = self._mask(filters, *facets) if facets else None
+        n_match = len(score) if mask is None else int(mask.sum())
+        if mask is not None:
+            # Filter BEFORE ranking, so k results come back whenever k rows
+            # qualify, not whatever survives of an unfiltered top k.
+            score = np.where(mask, score, -np.inf)
 
-        order = np.argsort(-score)[:k]
+        order = np.argsort(-score)[:min(k, n_match)]
         results = []
         for rank, i in enumerate(order, 1):
             m = meta[i]
@@ -395,6 +475,8 @@ class Index:
             "question": question,
             "alpha": alpha,
             "n_indexed": len(meta),
+            "n_match": n_match,
+            "filters": filters or {},
             "matched": [{"english": self.places[c],
                          "burmese": self.gaz[self.places[c]]["burmese"],
                          "match_form": self.gaz[self.places[c]]["match"],
@@ -426,7 +508,7 @@ def make_handler(index: Index, page_path: str, upd: "Updater | None" = None):
             path = self.path.split("?")[0]
             if path in ("/", "/index.html"):
                 # Read per request so editing the HTML needs no restart --
-                # reloading the 156MB index to change a colour would be absurd.
+                # reloading the vector index to change a colour would be absurd.
                 body = open(page_path, encoding="utf-8").read().encode("utf-8")
                 self._send(200, body, "text/html; charset=utf-8")
             elif path == "/meta":
@@ -444,6 +526,7 @@ def make_handler(index: Index, page_path: str, upd: "Updater | None" = None):
                     "examples": index.examples,
                     "newest": index.newest(),
                     "can_update": upd is not None,
+                    "facets": index.facet_counts(),
                 })
             elif path == "/update":
                 if upd is None:
@@ -472,7 +555,8 @@ def make_handler(index: Index, page_path: str, upd: "Updater | None" = None):
                     return
                 k = min(int(payload.get("k") or 8), 20)
                 t0 = time.time()
-                hit = index.search(q, k=k, alpha=ALPHA)
+                hit = index.search(q, k=k, alpha=ALPHA,
+                                   filters=payload.get("filters"))
                 # index.snip holds GEN_SNIPPET chars; r["snippet"] is the
                 # shortened display copy, so read the full one by row index.
                 passages = [{"title": r["title"], "text": index.snip[r["i"]],
@@ -503,7 +587,8 @@ def make_handler(index: Index, page_path: str, upd: "Updater | None" = None):
                 except (TypeError, ValueError):
                     alpha = ALPHA
                 t0 = time.time()
-                out = index.search(q, k=k, alpha=alpha)
+                out = index.search(q, k=k, alpha=alpha,
+                                   filters=payload.get("filters"))
                 out["took_ms"] = int(1000 * (time.time() - t0))
                 self._json(out)
             elif self.path == "/update":
@@ -621,6 +706,7 @@ def main() -> int:
           f"  humset  no predictions at {a.humanitarian} -- cards will say so")
     print(f"  examples  {len(index.examples)} known-item questions "
           f"({', '.join(e['qid'] for e in index.examples)})")
+    index.build_facets()
     # After load_humanitarian, which clears HUM: live rows carry their own
     # labels and add them to it.
     n_live = index.load_live(a.live)
