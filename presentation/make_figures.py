@@ -104,12 +104,16 @@ def fig01_pipeline():
         ("SEARCH + ANSWER", f"{FULL_R10:.3f}", "Recall@10, full index",
          f"{R10_38K:.3f} on the 38k index\n0 invalid citations"),
     ]
-    fig = plt.figure(figsize=(16, 5.6))
+    # Draw in inches, not axes fractions: a 16x5.6 canvas squeezed into 0..1
+    # on both axes stretches every rounded corner into a flat ellipse.
+    FW, FH = 16, 5.6
+    fig = plt.figure(figsize=(FW, FH))
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    n, gap, x0, x1 = len(stages), 0.026, 0.02, 0.98
+    ax.set_xlim(0, FW); ax.set_ylim(0, FH); ax.axis("off")
+    R = 0.14                                   # corner radius, inches
+    n, gap, x0, x1 = len(stages), 0.42, 0.32, FW - 0.32
     w = (x1 - x0 - gap * (n - 1)) / n
-    top, bot = 0.76, 0.30
+    top, bot = 0.76 * FH, 0.30 * FH
     fill, edge = "#eef4fd", V.BLUE[450]
     centers = []
     for i, (head, big, small, note) in enumerate(stages):
@@ -117,19 +121,19 @@ def fig01_pipeline():
         cx = x + w / 2
         centers.append(cx)
         ax.add_patch(FancyBboxPatch((x, bot), w, top - bot,
-                     boxstyle="round,pad=0,rounding_size=0.012",
+                     boxstyle=f"round,pad=0,rounding_size={R}",
                      facecolor=fill, edgecolor=edge, linewidth=1.4, zorder=3))
-        ax.text(cx, top - 0.055, f"{i + 1}  {head}", ha="center", va="center",
+        ax.text(cx, top - 0.055 * FH, f"{i + 1}  {head}", ha="center", va="center",
                 fontsize=11.5, color=edge, fontweight="bold", zorder=4)
-        ax.text(cx, top - 0.165, big, ha="center", va="center",
+        ax.text(cx, top - 0.165 * FH, big, ha="center", va="center",
                 fontsize=27, color=V.INK, fontweight="bold", zorder=4)
-        ax.text(cx, top - 0.265, small, ha="center", va="center",
+        ax.text(cx, top - 0.265 * FH, small, ha="center", va="center",
                 fontsize=12, color=V.INK2, zorder=4)
-        ax.text(cx, bot + 0.075, note, ha="center", va="center",
+        ax.text(cx, bot + 0.075 * FH, note, ha="center", va="center",
                 fontsize=11, color=V.MUTED, linespacing=1.6, zorder=4)
         if i < n - 1:
-            ax.add_patch(FancyArrowPatch((x + w + 0.003, (top + bot) / 2),
-                         (x + w + gap - 0.003, (top + bot) / 2),
+            ax.add_patch(FancyArrowPatch((x + w + 0.05, (top + bot) / 2),
+                         (x + w + gap - 0.05, (top + bot) / 2),
                          arrowstyle="-|>", mutation_scale=14,
                          color=V.BASELINE, linewidth=1.6, zorder=2))
 
@@ -137,25 +141,25 @@ def fig01_pipeline():
     # and land in the index without rebuilding it.
     green = V.S3
     lx0, lx1 = centers[2] - w / 2, centers[3] + w / 2
-    ly0, ly1 = 0.05, 0.205
+    ly0, ly1 = 0.05 * FH, 0.205 * FH
     ax.add_patch(FancyBboxPatch((lx0, ly0), lx1 - lx0, ly1 - ly0,
-                 boxstyle="round,pad=0,rounding_size=0.012",
+                 boxstyle=f"round,pad=0,rounding_size={R}",
                  facecolor="#e8f7f0", edgecolor=green, linewidth=1.3,
                  linestyle=(0, (4, 3)), zorder=3))
-    ax.text((lx0 + lx1) / 2, ly1 - 0.04, "LIVE UPDATE", ha="center",
+    ax.text((lx0 + lx1) / 2, ly1 - 0.04 * FH, "LIVE UPDATE", ha="center",
             va="center", fontsize=11.5, color="#11704d", fontweight="bold",
             zorder=4)
-    ax.text((lx0 + lx1) / 2, ly0 + 0.042,
+    ax.text((lx0 + lx1) / 2, ly0 + 0.042 * FH,
             "\u201cFetch latest news\u201d: crawl, label, embed, add to index", ha="center", va="center",
             fontsize=11, color="#11704d", zorder=4)
     for cx in (centers[2], centers[3]):
-        ax.add_patch(FancyArrowPatch((cx, ly1 + 0.003), (cx, bot - 0.004),
+        ax.add_patch(FancyArrowPatch((cx, ly1 + 0.03), (cx, bot - 0.03),
                      arrowstyle="-|>", mutation_scale=13, color=green,
                      linewidth=1.4, zorder=2))
 
-    ax.text(x0, 0.95, "MyHumNews pipeline", fontsize=19, fontweight="bold",
+    ax.text(x0, 0.95 * FH, "MyHumNews pipeline", fontsize=19, fontweight="bold",
             color=V.INK, va="top")
-    ax.text(x0, 0.875, "English questions, Burmese sources, English answers with "
+    ax.text(x0, 0.875 * FH, "English questions, Burmese sources, English answers with "
             "citations. Nothing is translated.", fontsize=12.5, color=V.INK2,
             va="top")
     save(fig, "fig01_pipeline.png")
