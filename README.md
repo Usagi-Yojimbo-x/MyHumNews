@@ -8,7 +8,8 @@ BDAPP course project, Fall 2026, Sejong University (Prof. Mugahed A. Al-antari).
 Author: Zwe Htet Aung.
 
 **Live demo:** <https://humnews.indonesiacentral.cloudapp.azure.com/rag/> (English search over
-38,092 Burmese articles; login available on request)
+all 134k Burmese articles, 2021 to today, with a button that fetches the latest news;
+login available on request)
 
 ![Pipeline](presentation/figures/fig01_pipeline.png)
 
@@ -26,7 +27,8 @@ directly.
 | **1. Dataset** | Crawls 5 Burmese outlets (DVB, RFA, The Irrawaddy, BBC Burmese, Myanmar Now), cleans and deduplicates them, maps newsroom tags onto 20 topic labels | `crawler/`, `run.py`, `dataset/` |
 | **2A. Humanitarian classifier** | Tags articles with 7 HumSet-style labels, trained on 383 hand-labelled articles | `classifier/` |
 | **2B. Topic classifier** | Tags DVB articles with 19 newsroom desks; TF-IDF vs XLM-R on 62k articles | `dataset/` |
-| **3. Cross-lingual RAG** | English question → BGE-M3 search over Burmese articles + a place-name gazetteer → Gemini answer with citations | `rag/`, `ui/` |
+| **3. Cross-lingual RAG** | English question → BGE-M3 search over Burmese articles + a place-name gazetteer → Gemini answer with citations; filters by humanitarian label, outlet and date | `rag/`, `ui/` |
+| **4. Live updates** | "Fetch latest news" crawls 4 outlets for articles newer than the index, labels them with the humanitarian classifier and embeds them, without rebuilding the index | `ui/update.py` |
 
 ## Results
 
@@ -51,16 +53,20 @@ Adding 16,087 rule-based weak labels made TF-IDF worse (0.755 → 0.702, full te
 Low-scoring desks are often ones DVB itself labels inconsistently: across 13,283
 near-identical story pairs, label agreement tracks model F1 at r = 0.874.
 
-**Retrieval** (38,092 articles, 2025 onward, 29 known-item questions)
+**Retrieval** (29 known-item questions, written against the 38,092-article 2025+ index)
 
-| Method | R@1 | R@5 | R@10 | MRR |
-|---|---|---|---|---|
-| BGE-M3 dense | 0.207 | 0.414 | 0.517 | 0.310 |
-| + 54-place Burmese gazetteer | **0.276** | **0.483** | **0.586** | **0.391** |
-| Chunked index (rejected) | 0.103 | | | |
+| Method | Index | R@1 | R@5 | R@10 | MRR |
+|---|---|---|---|---|---|
+| BGE-M3 dense | 38k | 0.207 | 0.414 | 0.517 | 0.310 |
+| + 54-place Burmese gazetteer | 38k | **0.276** | **0.483** | **0.586** | **0.391** |
+| Chunked index (rejected) | 38k | 0.103 | | | |
+| BGE-M3 dense | 134k | 0.103 | 0.345 | 0.414 | 0.222 |
+| + gazetteer (deployed) | 134k | 0.172 | 0.414 | 0.517 | 0.283 |
 
 Translated names (NUG, WFP) match their Burmese well; names written by sound
-(Mandalay, Myingyan) don't, which is what the gazetteer fixes.
+(Mandalay, Myingyan) don't, which is what the gazetteer fixes. The 134k index finds
+the same targets less often because 3.5x more articles compete for each one; the
+questions were written for the 38k index, so these are not new questions.
 
 **Answers** (Gemini free tier, top 8 passages, 49 questions)
 
@@ -68,7 +74,7 @@ Translated names (NUG, WFP) match their Burmese well; names written by sound
 - 0 of 16 false refusals when the right article was retrieved; all 16 cited it
 - 0 invalid citations
 
-![Live UI](presentation/figures/fig13_live_ui.png)
+![Search UI](presentation/figures/fig14_search_ui.png)
 
 ## Limitations
 
@@ -78,8 +84,10 @@ Translated names (NUG, WFP) match their Burmese well; names written by sound
   more than the exact size.
 - **Two thin labels.** `humanitarian_access` (16 gold examples, annotator κ 0.091) and
   `information_communication` (6) are flagged low confidence and kept out of search filters.
-- **Scope.** The humanitarian gold set and the search index cover 2025–2026 only.
-  Labels for 2021–2024 are model predictions that haven't been checked yet.
+- **Scope.** The humanitarian gold set covers 2025–2026 only. Labels for 2021–2024, and
+  for articles added by the update button, are model predictions that haven't been checked.
+- **Retrieval eval predates the full index.** The 29 questions were written from 2025+
+  articles; there is no eval set for 2021–2024 questions yet.
 - **First 512 tokens.** Both XLM-R and the search index read only the start of each article.
 
 ## Setup
@@ -103,16 +111,26 @@ The corpus, the search index and the labels are not in this repo (see [Data](#da
 .venv/bin/python -m classifier.predict_corpus --corpus-jsonl dataset/myhumnews.jsonl \
     --out classifier/data/corpus_labels_full.jsonl
 
-# Build the search index (BGE-M3, ~512 tokens per article)
-.venv/bin/python -m rag.build_index --data data-vm --out rag/index
+# Save the fitted classifier too, for the live-update button
+.venv/bin/python -m classifier.predict_corpus --corpus-jsonl dataset/myhumnews.jsonl \
+    --out classifier/data/corpus_labels_full.jsonl --save-model classifier/data/humset_model.joblib
 
-# Retrieval and answer evals
+# Build the search index (BGE-M3, ~512 tokens per article; resumable, ~6h on an M-series Mac)
+.venv/bin/python -m rag.build_index --corpus-jsonl dataset/myhumnews.jsonl --out rag/index_full
+
+# Retrieval and answer evals (default: the 38k index; RAG_INDEX/RAG_DATA switch it)
 .venv/bin/python rag/eval/run_eval.py      # dense baseline
 .venv/bin/python rag/eval/hybrid.py        # + gazetteer
+RAG_INDEX=rag/index_full RAG_DATA=dataset/myhumnews.jsonl .venv/bin/python rag/eval/hybrid.py
 .venv/bin/python rag/eval/eval_answers.py
 
-# Search demo at http://127.0.0.1:8000
-.venv/bin/python -m ui.serve --port 8000 --no-open
+# Search demo at http://127.0.0.1:8000 (first run builds a snippet cache from the corpus)
+.venv/bin/python -m ui.serve --port 8000 --no-open --index rag/index_full \
+    --cache rag/serve_cache_full --data dataset/myhumnews.jsonl \
+    --humanitarian classifier/data/corpus_labels_full.jsonl
+
+# Fetch articles newer than the index from the command line (the page's button does the same)
+.venv/bin/python -m ui.update --index rag/index_full
 ```
 
 ## Repository layout
@@ -122,7 +140,7 @@ crawler/, run.py      crawlers: one shared engine + one adapter per outlet
 dataset/              dataset build, outlet crosswalk, DVB-19 topic classifier, dataset card
 classifier/           HumSet 7-label classifier, labelling tools, annotation guide
 rag/                  BGE-M3 embedding, index build, gazetteer, Gemini generation, evals
-ui/                   search demo (stdlib server + one HTML page)
+ui/                   search demo (stdlib server + one HTML page) and live news updates
 presentation/         slides, speaker notes, figures and the scripts that make them
 docs/                 full work log and round-2 results
 ```

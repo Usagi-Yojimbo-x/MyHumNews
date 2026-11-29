@@ -10,19 +10,51 @@ for people who don't read Burmese* — is visible rather than asserted.
 .venv/bin/python -m ui.serve
 ```
 
-Opens <http://127.0.0.1:8770>. `?q=your+question` runs a query on load, so a
-search is a shareable link. Startup takes ~15s (a 156MB index, the corpus
-bodies, and BGE-M3 onto MPS) and prints what it loaded. Binds 127.0.0.1 only.
+Opens <http://127.0.0.1:8770>. The query and filters live in the URL
+(`?q=...&labels=displacement&outlets=rfa_burmese&date=m`), so a search is a
+shareable link. Binds 127.0.0.1 only. The deployed server runs on the full
+index:
+
+```
+.venv/bin/python -m ui.serve --index rag/index_full --cache rag/serve_cache_full \
+    --data dataset/myhumnews.jsonl \
+    --humanitarian classifier/data/corpus_labels_full.jsonl \
+    --update-sites dvb rfa myanmarnow bbc
+```
 
 ```
 --port 8770          --host 127.0.0.1      --no-open
 --index rag/index    --gazetteer rag/gazetteer/places.json
 --data 'data-vm/*/parsed/articles.jsonl'   --page ui/search.html
---questions rag/eval/questions.jsonl
+--cache rag/serve_cache                    --questions rag/eval/questions.jsonl
+--humanitarian classifier/data/corpus_labels.jsonl
+--live rag/index_live    --model classifier/data/humset_model.joblib
+--crawl-root data-live   --update-sites dvb rfa myanmarnow bbc irrawaddy
 ```
 
 `--data` must be the corpus the index was built from, or bodies won't match
-the vectors.
+the vectors. It is only read once, to build `--cache` (snippets + place hit
+matrix); after that the server runs without the corpus, which is how the VM
+runs it.
+
+## The page
+
+- **Landing:** one search box and the first six known-item questions from
+  the eval set.
+- **Results:** the English answer on top, then 20 ranked Burmese articles
+  (outlet, date, title linking to the original, snippet, labels). Results the
+  answer cited are tagged `cited [n]`. A side panel shows which place names
+  matched and what the index contains.
+- **Filters:** the 4 trusted HumSet labels (OR-ed), outlet, and date range.
+  They are applied as a mask *before* ranking, so 20 results come back
+  whenever 20 articles qualify, and `/answer` uses the same filters.
+  `humanitarian_access` and `information_communication` are shown dashed on
+  results but are not offered as filters (16 and 6 gold examples).
+- **Fetch latest news:** runs `ui/update.py` in a background thread: crawl
+  each outlet for articles newer than the index, label them with the saved
+  classifier, embed them with BGE-M3, append them to `rag/index_live/`. Live
+  rows sit in their own arrays, so an update never copies the main index.
+  Irrawaddy blocks the VM, so the VM leaves it out.
 
 ## What the numbers mean
 
@@ -62,21 +94,18 @@ Myingyan. Every known-item miss hinged on one.
 
 ## Honest limits, built into the page
 
-- **The index is 38,092 articles published 2025-01 onward** — the frozen
-  initial corpus, by an explicit scope decision. The dataset deliverable is
-  ~134,667 articles back to Feb 2021, but the RAG is deliberately *not*
-  extended to it. Questions about 2021–2024 events will fail, and the page
-  says so.
+- **The deployed index is the full corpus** (133,929 articles, Feb 2021
+  onward) plus whatever the update button has added. The retrieval numbers
+  above are from the 38k index; on 134k the same 29 questions give R@1 0.172
+  and R@10 0.517 with the gazetteer, because more articles compete for each
+  target.
 - **Nothing is translated**, by design and because there is no budget for a
   paid API. A non-Burmese reader cannot read the retrieved bodies, so the
   page leans on the language-neutral signals: date, outlet, publisher
   category, the matched place names in English, and the two scores.
-- **The 7 HumSet humanitarian labels are not shown** because they do not
-  exist for these articles. Only 383 articles are gold-labelled and the
-  corpus-wide prediction pass (phase 5) isn't built. Each result card has a
-  slot wired to `humanitarian_labels(url)` in `serve.py`, which returns
-  nothing on purpose — a plausible wrong label would be worse than a blank.
-  Point that function at `predict_corpus.py`'s output when it exists.
+- **Humanitarian labels are model predictions** from
+  `classifier/predict_corpus.py`, not human labels. The two thin labels are
+  shown dashed with a `?` and kept out of the filters.
 - **A query with no gazetteer place name** is reported as such; the page does
   not imply a lexical match happened.
 
@@ -103,20 +132,24 @@ codepoint sequences and a substring test silently misses. Normalising both
 sides recovers 34 gazetteer hits. Note this applies equally to
 `rag/eval/hybrid.py`, which does not currently normalise.
 
-**The gazetteer hit matrix is precomputed at startup.** 54 entries × 38,092
-articles as a boolean array, built in one pass. A query then ORs a few columns
-instead of scanning 38,092 bodies, which is why queries take ~1.5s (almost all
-of it BGE-M3 encoding the question) rather than seconds more.
+**The gazetteer hit matrix is precomputed** (54 entries × 133,929 articles as
+a boolean array, cached in `--cache`). A query then ORs a few columns instead
+of scanning every body.
 
-**The left pane's example queries come from `rag/eval/questions.jsonl`**, in
+**Memory on the 4 GB VM.** The vectors (550 MB at 134k) are memory-mapped,
+and the 1,800-char snippets are read from `snippets.jsonl` by byte offset when
+a result needs one, instead of ~0.5 GB of Python strings. The server sits at
+about 2.3 GB, most of it BGE-M3.
+
+**The example queries come from `rag/eval/questions.jsonl`**, in
 file order, not cherry-picked. K01–K06 includes K05, which the system misses
 badly (rank 87). A demo built only from the wins would misrepresent it, and
 drawing from the eval set makes the panel a window onto what was actually
 measured.
 
 **Design**: a near-black field with `#223037` panels and `#DCFB71` as the single loud
-colour, in a two-pane split with the composer pinned to the bottom of the
-results pane. Lime is reserved for the thing worth looking at: the matched
+colour, laid out like a search engine: one box on the landing page, then
+results under a sticky search bar. Lime is reserved for the thing worth looking at: the matched
 gazetteer chips and the lexical bonus. A muted lilac `#B9A5E3` carries the
 per-place article count and nothing else.
 
