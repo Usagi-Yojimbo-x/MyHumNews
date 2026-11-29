@@ -80,89 +80,13 @@ def save(fig, name):
 
 
 # ---------------------------------------------------------------- fig 01
-# Full-system counts (2026-11-29). The course figures above describe the 38k
-# initial corpus; this one is the README's overview of what is deployed now.
-FULL_CORPUS = 134_667        # dataset/myhumnews.jsonl, wc -l
-FULL_INDEX = 133_929         # rag/index_full/manifest.json "n" (>=200 chars)
-FULL_R10 = 0.517             # rag/eval/hybrid.py, RAG_INDEX=rag/index_full, LOO
-R10_38K = 0.586              # same eval on rag/index (38k)
-
-
+# The pipeline overview is HTML/CSS (presentation/pipeline_figure.html), not
+# matplotlib: FancyBboxPatch rounds corners in data units, so on a wide
+# canvas every box got squashed elliptical corners. Numbers are in the HTML.
 def fig01_pipeline():
-    """Collect -> Label -> Classify -> Index -> Search, plus the live loop."""
-    from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    seeds = [MODELS[f"xlmr_seed{x}"]["macro_sup"] for x in (20261015, 20261016, 20261017)]
-    stages = [
-        ("COLLECT", f"{FULL_CORPUS:,}", "Burmese news articles",
-         "5 outlets\nFeb 2021 \u2013 Sep 2026"),
-        ("LABEL", "383", "hand-labelled articles",
-         "7 HumSet labels\n+180 targeted, round 2"),
-        ("CLASSIFY", f"{README_MATCHED_MACRO:.3f}", "macro-F1, TF-IDF + SVM",
-         f"vs {st.mean(seeds):.3f} XLM-R\nlabels every article"),
-        ("INDEX", f"{FULL_INDEX:,}", "BGE-M3 vectors",
-         "+ 54-place gazetteer\nno translation step"),
-        ("SEARCH + ANSWER", f"{FULL_R10:.3f}", "Recall@10, full index",
-         f"{R10_38K:.3f} on the 38k index\n0 invalid citations"),
-    ]
-    # Draw in inches, not axes fractions: a 16x5.6 canvas squeezed into 0..1
-    # on both axes stretches every rounded corner into a flat ellipse.
-    FW, FH = 16, 5.6
-    fig = plt.figure(figsize=(FW, FH))
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, FW); ax.set_ylim(0, FH); ax.axis("off")
-    R = 0.14                                   # corner radius, inches
-    n, gap, x0, x1 = len(stages), 0.42, 0.32, FW - 0.32
-    w = (x1 - x0 - gap * (n - 1)) / n
-    top, bot = 0.76 * FH, 0.30 * FH
-    fill, edge = "#eef4fd", V.BLUE[450]
-    centers = []
-    for i, (head, big, small, note) in enumerate(stages):
-        x = x0 + i * (w + gap)
-        cx = x + w / 2
-        centers.append(cx)
-        ax.add_patch(FancyBboxPatch((x, bot), w, top - bot,
-                     boxstyle=f"round,pad=0,rounding_size={R}",
-                     facecolor=fill, edgecolor=edge, linewidth=1.4, zorder=3))
-        ax.text(cx, top - 0.055 * FH, f"{i + 1}  {head}", ha="center", va="center",
-                fontsize=11.5, color=edge, fontweight="bold", zorder=4)
-        ax.text(cx, top - 0.165 * FH, big, ha="center", va="center",
-                fontsize=27, color=V.INK, fontweight="bold", zorder=4)
-        ax.text(cx, top - 0.265 * FH, small, ha="center", va="center",
-                fontsize=12, color=V.INK2, zorder=4)
-        ax.text(cx, bot + 0.075 * FH, note, ha="center", va="center",
-                fontsize=11, color=V.MUTED, linespacing=1.6, zorder=4)
-        if i < n - 1:
-            ax.add_patch(FancyArrowPatch((x + w + 0.05, (top + bot) / 2),
-                         (x + w + gap - 0.05, (top + bot) / 2),
-                         arrowstyle="-|>", mutation_scale=14,
-                         color=V.BASELINE, linewidth=1.6, zorder=2))
-
-    # The live loop: new articles reuse stage 3's model and stage 4's encoder
-    # and land in the index without rebuilding it.
-    green = V.S3
-    lx0, lx1 = centers[2] - w / 2, centers[3] + w / 2
-    ly0, ly1 = 0.05 * FH, 0.205 * FH
-    ax.add_patch(FancyBboxPatch((lx0, ly0), lx1 - lx0, ly1 - ly0,
-                 boxstyle=f"round,pad=0,rounding_size={R}",
-                 facecolor="#e8f7f0", edgecolor=green, linewidth=1.3,
-                 linestyle=(0, (4, 3)), zorder=3))
-    ax.text((lx0 + lx1) / 2, ly1 - 0.04 * FH, "LIVE UPDATE", ha="center",
-            va="center", fontsize=11.5, color="#11704d", fontweight="bold",
-            zorder=4)
-    ax.text((lx0 + lx1) / 2, ly0 + 0.042 * FH,
-            "\u201cFetch latest news\u201d: crawl, label, embed, add to index", ha="center", va="center",
-            fontsize=11, color="#11704d", zorder=4)
-    for cx in (centers[2], centers[3]):
-        ax.add_patch(FancyArrowPatch((cx, ly1 + 0.03), (cx, bot - 0.03),
-                     arrowstyle="-|>", mutation_scale=13, color=green,
-                     linewidth=1.4, zorder=2))
-
-    ax.text(x0, 0.95 * FH, "MyHumNews pipeline", fontsize=19, fontweight="bold",
-            color=V.INK, va="top")
-    ax.text(x0, 0.875 * FH, "English questions, Burmese sources, English answers with "
-            "citations. Nothing is translated.", fontsize=12.5, color=V.INK2,
-            va="top")
-    save(fig, "fig01_pipeline.png")
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(HERE, "render_pipeline.py")],
+                   check=True)
 
 
 # ---------------------------------------------------------------- fig 02

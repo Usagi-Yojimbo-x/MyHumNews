@@ -45,7 +45,7 @@ difference         83 duplicate bodies + 1 article >=200 raw but <200 stripped =
 
 Collect 134,667 -> Label 383 -> Classify (0.727 macro-F1) -> Index 133,929 BGE-M3 vectors -> Search + answer (Recall@10 0.517 on the full index, 0.586 on 38k). A dashed live-update loop feeds new articles through stages 3 and 4.
 
-*Numbers:* Constants FULL_* in make_figures.py, from dataset/myhumnews.jsonl, rag/index_full/manifest.json and rag/eval/hybrid.py with RAG_INDEX=rag/index_full. 0.727 is README-transcribed (see above).
+*Numbers:* in presentation/pipeline_figure.html (rendered by render_pipeline.py), from dataset/myhumnews.jsonl, rag/index_full/manifest.json and rag/eval/hybrid.py with RAG_INDEX=rag/index_full. 0.727 is README-transcribed (see above).
 
 ### `fig02_outlet_composition.png`
 
