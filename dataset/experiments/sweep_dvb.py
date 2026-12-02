@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Features and model-class sweep for the DVB classifier.
 
-    .venv/bin/python -u -m dataset.sweep_dvb
+    .venv/bin/python -u -m dataset.experiments.sweep_dvb
 
-dataset/tune_dvb.py swept C / max_features / min_df and found the inherited
+dataset/experiments/tune_dvb.py swept C / max_features / min_df and found the inherited
 settings were already best: 0.658 macro-F1, all of it from per-label
 thresholds. This sweeps the two dimensions it never touched.
 
@@ -49,9 +49,9 @@ from sklearn.multioutput import ClassifierChain
 from sklearn.naive_bayes import ComplementNB
 from sklearn.svm import LinearSVC
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from dataset import dvb_scheme as S            # noqa: E402
-from dataset.tune_dvb import SEED, load, prf, best_threshold   # noqa: E402
+from dataset.experiments.tune_dvb import SEED, load, prf, best_threshold   # noqa: E402
 
 # The winner of the C / max_features / min_df sweep, held fixed here.
 C, MAX_FEAT, MIN_DF = 0.5, 300_000, 2
@@ -237,9 +237,9 @@ def main() -> int:
                                    for k, v in results.items()},
                "thresholds": {r[0]: round(r[2], 3) for r in rws},
                "f1": {r[0]: round(r[5], 4) for r in rws}},
-              open("dataset/dvb_sweep_config.json", "w"),
+              open("dataset/results/dvb_sweep_config.json", "w"),
               ensure_ascii=False, indent=1)
-    print("wrote dataset/dvb_sweep_config.json")
+    print("wrote dataset/results/dvb_sweep_config.json")
     return 0
 
 

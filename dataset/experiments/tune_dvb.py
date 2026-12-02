@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Hyperparameter sweep + per-label thresholds for the DVB classifier.
 
-    .venv/bin/python -u -m dataset.tune_dvb
+    .venv/bin/python -u -m dataset.experiments.tune_dvb
 
-Two changes over dataset/train_dvb.py, both chosen because the current
+Two changes over dataset/experiments/train_dvb.py, both chosen because the current
 settings were inherited from a classifier tuned on 743 humanitarian
 articles and this task has 62,016:
 
@@ -33,7 +33,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 from sklearn.svm import LinearSVC
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from dataset import dvb_scheme as S   # noqa: E402
 
 SEED = 20261020
@@ -162,9 +162,9 @@ def main() -> int:
                "macro_f1_temporal": round(final, 4),
                "thresholds": {r[0]: round(r[2], 3) for r in frows},
                "f1": {r[0]: round(r[5], 4) for r in frows}},
-              open("dataset/dvb_model_config.json", "w"),
+              open("dataset/results/dvb_model_config.json", "w"),
               ensure_ascii=False, indent=1)
-    print("wrote dataset/dvb_model_config.json")
+    print("wrote dataset/results/dvb_model_config.json")
     return 0
 
 

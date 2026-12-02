@@ -23,7 +23,7 @@ with model predictions, kept rigorously distinct from them.
    new annotation, and it beats shipping an unvalidated guess.
 
 3. FOUR LABELS ARE NOT PROPAGATED, AND COVID19 IS CAPPED BY DATE.
-   dataset/label_consistency.py measured how often two near-identical
+   dataset/experiments/label_consistency.py measured how often two near-identical
    articles both carry a label: social 0.152, ethnic 0.178, women/youth
    0.250, religion 0.286, against sport's 0.986. Propagating a label the
    PUBLISHER applies 15-29% consistently manufactures noise rather than
@@ -56,10 +56,10 @@ from sklearn.model_selection import train_test_split  # noqa: E402
 from sklearn.svm import LinearSVC  # noqa: E402
 
 from dataset import dvb_scheme as S  # noqa: E402
-from dataset.tune_dvb import SEED, prf  # noqa: E402
+from dataset.experiments.tune_dvb import SEED, prf  # noqa: E402
 
 RELEASE = Path("dataset/myhumnews.jsonl")
-CONSISTENCY = Path("dataset/dvb_label_consistency.json")
+CONSISTENCY = Path("dataset/results/dvb_label_consistency.json")
 
 # Below this near-duplicate agreement the publisher is not applying the label
 # consistently enough to be worth propagating. 0.40 sits in the gap between
@@ -120,7 +120,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path,
                     default=Path("dataset/dvb_topic_predictions.jsonl"))
     ap.add_argument("--report", type=Path,
-                    default=Path("dataset/dvb_topic_predictions.json"))
+                    default=Path("dataset/results/dvb_topic_predictions.json"))
     args = ap.parse_args()
 
     keep, drop = propagatable()

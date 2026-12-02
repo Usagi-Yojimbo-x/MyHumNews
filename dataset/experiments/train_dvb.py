@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Train a topic classifier on DVB's own editorial categories.
 
-    .venv/bin/python -m dataset.train_dvb
+    .venv/bin/python -m dataset.experiments.train_dvb
 
 Labels come from dataset/dvb_scheme.py -- DVB's real desks, not an invented
 taxonomy. Multi-label: 12% of articles carry more than one desk.
@@ -35,7 +35,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 from sklearn.svm import LinearSVC
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from dataset import dvb_scheme as S   # noqa: E402
 
 SEED = 20261020

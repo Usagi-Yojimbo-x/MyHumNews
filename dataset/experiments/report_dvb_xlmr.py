@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn a finished XLM-R run into the comparison that goes in the write-up.
 
-    .venv/bin/python dataset/report_dvb_xlmr.py ~/Downloads/dvb_xlmr_config.json
+    .venv/bin/python dataset/experiments/report_dvb_xlmr.py ~/Downloads/dvb_xlmr_config.json
 
 Exists because the per-label comparison has to be made against
 `f1_per_label_linear_at512` -- the linear arm reading the SAME truncated text
@@ -23,7 +23,7 @@ import statistics as st
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 COVID = "COVID19"
 
 
@@ -42,11 +42,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("config", type=Path, help="dvb_xlmr_config.json from the run")
     ap.add_argument("--out", type=Path,
-                    default=ROOT / "dataset/dvb_xlmr_result.json")
+                    default=ROOT / "dataset/results/dvb_xlmr_result.json")
     args = ap.parse_args()
 
     run = json.load(open(args.config))
-    meta = json.load(open(ROOT / "dataset/dvb_xlmr_meta.json"))
+    meta = json.load(open(ROOT / "dataset/results/dvb_xlmr_meta.json"))
     base = meta["f1_per_label_linear_at512"]          # the ONLY valid baseline
     full = meta["f1_per_label_linear_full_text"]
     tgt = meta["linear_arm"]["macro_f1_temporal_truncated_512"]

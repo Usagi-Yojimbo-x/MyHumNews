@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Export the DVB task as a flat file for GPU training off this machine.
 
-    .venv/bin/python -u -m dataset.export_dvb_xlmr
+    .venv/bin/python -u -m dataset.experiments.export_dvb_xlmr
 
 Writes dataset/dvb_xlmr_data.jsonl.gz  -- one row per article:
     {"split": "train"|"val"|"test", "text": "...", "labels": [...]}
-and dataset/dvb_xlmr_meta.json with the label order and the linear-arm
+and dataset/results/dvb_xlmr_meta.json with the label order and the linear-arm
 reference scores.
 
 WHY THE SPLIT IS RESOLVED HERE AND NOT IN THE NOTEBOOK
@@ -37,10 +37,10 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from dataset import dvb_scheme as S                      # noqa: E402
-from dataset.tune_dvb import SEED, load                   # noqa: E402
-from dataset.train_dvb_xlmr import split                  # noqa: E402
+from dataset.experiments.tune_dvb import SEED, load                   # noqa: E402
+from dataset.experiments.train_dvb_xlmr import split                  # noqa: E402
 
 
 def main() -> int:
@@ -96,8 +96,8 @@ def main() -> int:
             # XLM-R on every label where truncation hurt the linear arm.
             "f1_per_label_linear_full_text": S.F1_TEMPORAL,
             "f1_per_label_linear_at512": json.load(
-                open("dataset/dvb_linear_control.json"))["f1"]}
-    json.dump(meta, open("dataset/dvb_xlmr_meta.json", "w"),
+                open("dataset/results/dvb_linear_control.json"))["f1"]}
+    json.dump(meta, open("dataset/results/dvb_xlmr_meta.json", "w"),
               ensure_ascii=False, indent=1)
 
     mb = args.out.stat().st_size / 1e6
@@ -105,7 +105,7 @@ def main() -> int:
     print(f"  rows {n}   train {len(tr)}  val {len(va)}  test {len(te)}")
     print(f"  labels {len(labels)}")
     print(f"  character-truncated at export: {cut} ({cut/n:.1%})")
-    print("wrote dataset/dvb_xlmr_meta.json")
+    print("wrote dataset/results/dvb_xlmr_meta.json")
     return 0
 
 

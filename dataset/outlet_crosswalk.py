@@ -188,7 +188,7 @@ def main() -> int:
     ap.add_argument("--verify", help="print sampled articles for one category")
     ap.add_argument("--n", type=int, default=6)
     ap.add_argument("--out", type=Path,
-                    default=Path("dataset/dvb_crosswalk_report.json"))
+                    default=Path("dataset/results/dvb_crosswalk_report.json"))
     args = ap.parse_args()
 
     if args.verify:

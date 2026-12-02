@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What does the temporal split cost, and what do the other metrics say?
 
-    .venv/bin/python dataset/split_protocol_cost.py
+    .venv/bin/python dataset/experiments/split_protocol_cost.py
 
 Two questions that come up when these numbers are set beside published work.
 
@@ -33,7 +33,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np  # noqa: E402
 from sklearn.feature_extraction.text import TfidfVectorizer  # noqa: E402
@@ -41,7 +41,7 @@ from sklearn.model_selection import train_test_split  # noqa: E402
 from sklearn.svm import LinearSVC  # noqa: E402
 
 from dataset import dvb_scheme as S  # noqa: E402
-from dataset.tune_dvb import SEED, best_threshold, load, prf  # noqa: E402
+from dataset.experiments.tune_dvb import SEED, best_threshold, load, prf  # noqa: E402
 
 CFG = dict(C=0.5, max_feat=300_000, min_df=2)   # the shipped linear config
 
@@ -99,7 +99,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path("dataset/myhumnews.jsonl"))
     ap.add_argument("--out", type=Path,
-                    default=Path("dataset/dvb_split_protocol_cost.json"))
+                    default=Path("dataset/results/dvb_split_protocol_cost.json"))
     args = ap.parse_args()
 
     rows = load(args.data)

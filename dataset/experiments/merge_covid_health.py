@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Does merging COVID19 into health help, and is the merge defensible?
 
-    .venv/bin/python dataset/merge_covid_health.py              # full text
-    .venv/bin/python dataset/merge_covid_health.py --max-len 512  # + XLM-R-matched
+    .venv/bin/python dataset/experiments/merge_covid_health.py              # full text
+    .venv/bin/python dataset/experiments/merge_covid_health.py --max-len 512  # + XLM-R-matched
 
 COVID19 is the one label in the DVB scheme that names an event rather than a
 subject domain, and it breaks under the temporal split: 1,282 training and 202
@@ -34,13 +34,13 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np  # noqa: E402
 
 from dataset import dvb_scheme as S  # noqa: E402
-from dataset.train_dvb_xlmr import MODEL, split  # noqa: E402
-from dataset.tune_dvb import SEED, evaluate, load  # noqa: E402
+from dataset.experiments.train_dvb_xlmr import MODEL, split  # noqa: E402
+from dataset.experiments.tune_dvb import SEED, evaluate, load  # noqa: E402
 
 COVID, HEALTH = "COVID19", "ကျန်းမာရေး"
 CFG = dict(C=0.5, max_feat=300_000, min_df=2)   # the shipped linear config
@@ -114,7 +114,7 @@ def main() -> int:
     ap.add_argument("--max-len", type=int, default=0,
                     help="also run the XLM-R-matched truncated control")
     ap.add_argument("--out", type=Path,
-                    default=Path("dataset/dvb_merge_covid_health.json"))
+                    default=Path("dataset/results/dvb_merge_covid_health.json"))
     args = ap.parse_args()
 
     rows = load(args.data)

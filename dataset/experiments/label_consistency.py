@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Do near-identical articles get the same labels? An annotation-quality probe.
 
-    .venv/bin/python dataset/label_consistency.py
+    .venv/bin/python dataset/experiments/label_consistency.py
 
 Three DVB topic labels sit far below the rest -- social 0.27, ethnic 0.25,
 religion 0.48 for the linear arm -- and fine-tuned XLM-R lifts them only to
@@ -50,14 +50,14 @@ import time
 from datetime import date
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np  # noqa: E402
 from scipy import sparse  # noqa: E402
 from sklearn.feature_extraction.text import TfidfVectorizer  # noqa: E402
 
 from dataset import dvb_scheme as S  # noqa: E402
-from dataset.tune_dvb import load  # noqa: E402
+from dataset.experiments.tune_dvb import load  # noqa: E402
 
 HEAD = 1200          # chars compared; a news event is its headline and lede
 WINDOW = 3           # days; same-event coverage is days apart
@@ -111,7 +111,7 @@ def main() -> int:
     ap.add_argument("--thresholds", type=float, nargs="+",
                     default=[0.5, 0.6, 0.7])
     ap.add_argument("--out", type=Path,
-                    default=Path("dataset/dvb_label_consistency.json"))
+                    default=Path("dataset/results/dvb_label_consistency.json"))
     args = ap.parse_args()
 
     rows = load(args.data)

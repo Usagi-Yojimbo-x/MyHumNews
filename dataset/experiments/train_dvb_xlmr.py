@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Fine-tune XLM-RoBERTa on the 19 DVB categories. MULTI-LABEL.
 
-    .venv/bin/python -u -m dataset.train_dvb_xlmr --probe       # token stats, no training
-    .venv/bin/python -u -m dataset.train_dvb_xlmr --subset 3000 # pipeline test, ~15 min
-    .venv/bin/python -u -m dataset.train_dvb_xlmr               # the real run
+    .venv/bin/python -u -m dataset.experiments.train_dvb_xlmr --probe       # token stats, no training
+    .venv/bin/python -u -m dataset.experiments.train_dvb_xlmr --subset 3000 # pipeline test, ~15 min
+    .venv/bin/python -u -m dataset.experiments.train_dvb_xlmr               # the real run
 
-The transformer arm of the DVB classifier. The linear arm is dataset/train_dvb.py
+The transformer arm of the DVB classifier. The linear arm is dataset/experiments/train_dvb.py
 + tune_dvb.py, which tops out at macro-F1 0.658 on the temporal split after
 sweeping C, max_features, min_df and per-label thresholds; sweep_dvb.py tests
 features and model class. This is the only remaining route that could move the
@@ -91,13 +91,13 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from dataset import dvb_scheme as S                               # noqa: E402
-from dataset.tune_dvb import SEED, load, prf, best_threshold      # noqa: E402
+from dataset.experiments.tune_dvb import SEED, load, prf, best_threshold      # noqa: E402
 
 MODEL = "xlm-roberta-base"
 POS_WEIGHT_CAP = 50.0
-OUT = Path("dataset/dvb_xlmr_config.json")
+OUT = Path("dataset/results/dvb_xlmr_config.json")
 
 
 def split(rows):
@@ -150,7 +150,7 @@ def linear_control(text, Y, tr, va, te, labels, max_len):
     truncation alone, charged to neither model.
     """
     from transformers import AutoTokenizer
-    from dataset.tune_dvb import evaluate
+    from dataset.experiments.tune_dvb import evaluate
 
     tok = AutoTokenizer.from_pretrained(MODEL)
     print(f"\n=== linear control: truncating {len(text)} articles to "
@@ -180,9 +180,9 @@ def linear_control(text, Y, tr, va, te, labels, max_len):
                "macro_f1_truncated": round(macro, 4),
                "macro_f1_full_text": 0.658,
                "f1": {r[0]: round(r[5], 4) for r in rows}},
-              open("dataset/dvb_linear_control.json", "w"),
+              open("dataset/results/dvb_linear_control.json", "w"),
               ensure_ascii=False, indent=1)
-    print("  wrote dataset/dvb_linear_control.json")
+    print("  wrote dataset/results/dvb_linear_control.json")
     return 0
 
 
