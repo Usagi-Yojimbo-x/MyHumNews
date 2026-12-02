@@ -7,7 +7,7 @@ Free corpus-scale weak supervision from the outlets' own section labels.
     python -m classifier.weak_supervision --evaluate   # gold-only vs gold+weak, per label
 
 This is the ZERO-COST substitute for the blocked LLM pre-labelling step
-(`prelabel_llm.py`, ~$424 for the corpus). Categories cover all 38,152
+(a paid API, ~$424 for the corpus). Categories cover all 38,152
 articles and cost nothing.
 
 IT IS A PARTIAL SUBSTITUTE, AND THE SHAPE OF THE GAP MATTERS

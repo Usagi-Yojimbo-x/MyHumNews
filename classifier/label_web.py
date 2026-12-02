@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Browser-based labelling. Same job as label_cli, but readable.
+Browser-based labelling.
 
     python -m classifier.label_web
 
@@ -46,16 +46,14 @@ training. Partition by giving each annotator a different --task file if the
 goal ever changes.
 
 WHY A LOCAL SERVER AND NOT A PUBLISHED PAGE:
-the labels must land in classifier/data/labels.jsonl, the same file label_cli
-writes and score_labels reads. A local server writes there directly. It also
+the labels must land in local files. A local server writes there directly. It also
 keeps the corpus text on this machine -- there is no reason to send 200 news
 articles to a third party to read them in a nicer font.
 
 Binds 127.0.0.1 only, so nothing outside this machine can reach it.
 
-Identical output to label_cli: append-only JSONL, flushed and fsynced per
-label, resumable, 's' for unlabelable. The two are interchangeable -- start in
-one, finish in the other.
+Output is append-only JSONL, flushed and fsynced per label, resumable,
+'s' for unlabelable.
 """
 
 from __future__ import annotations

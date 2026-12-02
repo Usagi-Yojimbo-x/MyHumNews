@@ -66,7 +66,7 @@ w("The README quotes both numbers and both are right -- they are different filte
   "and the figures use **38,009** throughout:\n")
 w("```")
 w(f"build_dataset.py   NFC-normalise + strip, then <200 drop, plus exact-body dedup -> {g['kept']:,}")
-w(f"prelabel_llm.py    raw body length, no body dedup                               -> 38,093")
+w(f"LLM cost estimate  raw body length, no body dedup                               -> 38,093")
 w(f"difference         {g['dup_body']} duplicate bodies + 1 article >=200 raw but <200 stripped = {g['dup_body']+1}")
 w("```")
 w("38,009 is the model-ready corpus; 38,093 was only ever used for an API cost estimate.\n")

@@ -12,7 +12,7 @@ still describes the population gold was sampled from.
 ```
 
 Same flags work on `tfidf_matched_control` and `train_xlmr` (the latter needs a
-GPU; run it from `colab/xlmr_colab.ipynb`, where cell 8 defines `AUG`).
+GPU, e.g. free Colab or Kaggle).
 
 ---
 
