@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Recompute the preprocessing funnel from data-vm/, replicating the exact
-filter order in classifier/build_dataset.py. Writes presentation/corpus_stats.json.
+filter order in classifier/build_dataset.py. Writes presentation/stats/corpus_stats.json.
 
 Read-only on all data directories.
 """
 from __future__ import annotations
 import collections, json, os, sys, unicodedata
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from classifier.build_dataset import SITES, MIN_CHARS, norm_text  # same constants
 
 DATA = os.path.join(ROOT, "data-vm")
-OUT = os.path.join(ROOT, "presentation", "corpus_stats.json")
+OUT = os.path.join(ROOT, "presentation", "stats", "corpus_stats.json")
 
 def main() -> int:
     per_site = {s: collections.Counter() for s in SITES}

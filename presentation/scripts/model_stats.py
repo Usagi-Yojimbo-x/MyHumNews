@@ -6,7 +6,7 @@ identical to the reported runs.
 """
 from __future__ import annotations
 import json, os, statistics as st, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT); os.chdir(ROOT)
 from classifier import humset
 from classifier import train_humset as T
@@ -74,7 +74,7 @@ for per in ck["folds"].values():
 raw = [{l for l in L if s[l] > 0} for s in sc]
 res["xlmr_seed20261015_runA"] = score(Ygold, [T.repair(s, r) for s, r in zip(sc, raw)])
 
-json.dump(res, open("presentation/model_stats.json", "w"), indent=1)
+json.dump(res, open("presentation/stats/model_stats.json", "w"), indent=1)
 
 print(f"{'run':28s} {'macro*':>7} {'macroAll':>9} {'exact':>7}")
 for k, v in res.items():
@@ -94,6 +94,6 @@ for l in L:
 # ---- floor: always predict the two most common labels
 floor = score(Ygold, [{"context", "shock_event"} for _ in Ygold])
 res["floor"] = floor
-json.dump(res, open("presentation/model_stats.json", "w"), indent=1)
+json.dump(res, open("presentation/stats/model_stats.json", "w"), indent=1)
 print(f"\nfloor (always context+shock_event): macro* {floor['macro_sup']:.3f} "
       f"macroAll {floor['macro_all']:.3f} exact {floor['exact']:.3f}")

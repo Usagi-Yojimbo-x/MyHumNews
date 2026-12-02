@@ -4,7 +4,7 @@ load path and tokenizer as classifier/train_xlmr.py. Writes token_stats.json.
 """
 from __future__ import annotations
 import json, os, statistics as st, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 from classifier.train_xlmr import load, MODEL
@@ -30,7 +30,7 @@ out = {
     "per_article": [{"tokens": t, "chars": c, "labels": sorted(y)}
                     for t, c, y in zip(toks, chars, Y)],
 }
-json.dump(out, open("presentation/token_stats.json", "w"), indent=1)
+json.dump(out, open("presentation/stats/token_stats.json", "w"), indent=1)
 for k, v in out.items():
     if k != "per_article":
         print(f"  {k:24s} {v}")

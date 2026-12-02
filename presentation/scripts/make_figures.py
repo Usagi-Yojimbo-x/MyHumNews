@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Presentation figures for MyHumNews. Run:  .venv/bin/python presentation/make_figures.py
+"""Presentation figures for MyHumNews. Run:  .venv/bin/python presentation/scripts/make_figures.py
 
 Numbers come from, in order of preference:
-  presentation/corpus_stats.json  recomputed from data-vm/ (preprocessing funnel)
-  presentation/token_stats.json   recomputed with the xlm-roberta-base tokenizer
-  presentation/model_stats.json   recomputed from prediction dumps + checkpoints
+  presentation/stats/corpus_stats.json recomputed from data-vm/ (preprocessing funnel)
+  presentation/stats/token_stats.json recomputed with the xlm-roberta-base tokenizer
+  presentation/stats/model_stats.json recomputed from prediction dumps + checkpoints
   classifier/data/*.jsonl         read directly
   docs/WORKLOG.md                 ONLY where the generating script is not in the
                                   repo; each such table is marked README_* below
@@ -17,18 +17,19 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+PRES = os.path.dirname(HERE)
+ROOT = os.path.dirname(PRES)
 os.chdir(ROOT)
 sys.path.insert(0, HERE)
 import vizstyle as V
 V.init()
 
-FIG = os.path.join(HERE, "figures")
+FIG = os.path.join(PRES, "figures")
 os.makedirs(FIG, exist_ok=True)
 
-CORPUS = json.load(open(f"{HERE}/corpus_stats.json"))
-TOKENS = json.load(open(f"{HERE}/token_stats.json"))
-MODELS = json.load(open(f"{HERE}/model_stats.json"))
+CORPUS = json.load(open(f"{PRES}/stats/corpus_stats.json"))
+TOKENS = json.load(open(f"{PRES}/stats/token_stats.json"))
+MODELS = json.load(open(f"{PRES}/stats/model_stats.json"))
 GOLD = [json.loads(l) for l in open("classifier/data/humset_gold.jsonl")]
 R2_PATH = "classifier/data/annot-thin/labels-HsuLinHtet.jsonl"
 R2 = [r for r in (json.loads(l) for l in open(R2_PATH))
@@ -80,7 +81,7 @@ def save(fig, name):
 
 
 # ---------------------------------------------------------------- fig 01
-# The pipeline overview is HTML/CSS (presentation/pipeline_figure.html), not
+# The pipeline overview is HTML/CSS (presentation/scripts/pipeline_figure.html), not
 # matplotlib: FancyBboxPatch rounds corners in data units, so on a wide
 # canvas every box got squashed elliptical corners. Numbers are in the HTML.
 def fig01_pipeline():
