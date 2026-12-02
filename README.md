@@ -41,7 +41,20 @@ All numbers are measured and can be re-run; details in [`docs/WORKLOG.md`](docs/
 | Gold only, same 512 tokens | **0.727** | 0.621 |
 | + 180 targeted hand-labelled articles | 0.732 | 0.661 |
 
-Adding 16,087 rule-based weak labels made TF-IDF worse (0.755 → 0.702, full text).
+Per label, gold only, same 512 tokens (F1; XLM-R is the mean of 3 seeds):
+
+| Label | Gold examples | TF-IDF | XLM-R |
+|---|---|---|---|
+| context | 186 | **0.810** | 0.730 |
+| shock_event | 179 | **0.861** | 0.812 |
+| casualties | 85 | **0.733** | 0.607 |
+| other | 69 | **0.760** | 0.602 |
+| displacement | 46 | **0.472** | 0.356 |
+| humanitarian_access | 16 | 0.000 | 0.092 |
+| information_communication | 6 | 0.000 | 0.013 |
+
+Macro-F1 above is over the first five; the last two have too few examples to measure.
+Adding 16,087 rule-based weak labels made TF-IDF worse (full text, 0.755 → 0.702).
 
 **Topic classifier** (19 DVB desks, train ≤2024, test 2025+, 62,016 articles)
 
@@ -73,6 +86,29 @@ questions were written for the 38k index, so these are not new questions.
 - 5 of 5 out-of-scope questions refused, with no citations
 - 0 of 16 false refusals when the right article was retrieved; all 16 cited it
 - 0 invalid citations
+
+**Ablations** (the three planned in the proposal)
+
+- *TF-IDF vs XLM-R:* the classifier tables above.
+- *Zawgyi on/off:* not run, because there is almost no Zawgyi to convert: 4 of 134,341
+  articles (all DVB, 2021–2023) contain Zawgyi fragments. A converter would only risk
+  corrupting the other 134,337.
+- *RAG with/without the label filter* (same 29 questions, deployed ranking):
+
+| Filter | Index | Articles searched | R@1 | R@10 | MRR |
+|---|---|---|---|---|---|
+| none | 38k | 100% | 0.276 | 0.586 | 0.390 |
+| humanitarian articles only | 38k | 72% | 0.276 | 0.586 | 0.395 |
+| the question's own labels | 38k | 44% | 0.276 | 0.586 | 0.398 |
+| none | 134k | 100% | 0.172 | 0.517 | 0.283 |
+| humanitarian articles only | 134k | 84% | 0.172 | 0.517 | 0.290 |
+| the question's own labels | 134k | 50% | 0.172 | 0.517 | 0.292 |
+
+  The filter halves the search space without losing any target in the top 10, but it
+  doesn't find more of them either: it moves 2–5 targets higher, all of them ones
+  already found or still missed (MRR +0.005 to +0.009). The question labels were written by someone who had read the target article,
+  so that row is a best case. One target (K21) is mislabelled by the classifier and gets
+  filtered out; it wasn't in the top 10 without the filter either.
 
 ![Search UI](presentation/figures/fig14_search_ui.png)
 
@@ -123,6 +159,8 @@ The corpus, the search index and the labels are not in this repo (see [Data](#da
 .venv/bin/python rag/eval/hybrid.py        # + gazetteer
 RAG_INDEX=rag/index_full RAG_DATA=dataset/myhumnews.jsonl .venv/bin/python rag/eval/hybrid.py
 .venv/bin/python rag/eval/eval_answers.py
+.venv/bin/python rag/eval/label_filter.py  # label-filter ablation (same env vars + RAG_LABELS)
+.venv/bin/python dataset/zawgyi_check.py   # Zawgyi count
 
 # Search demo at http://127.0.0.1:8000 (first run builds a snippet cache from the corpus)
 .venv/bin/python -m ui.serve --port 8000 --no-open --index rag/index_full \
