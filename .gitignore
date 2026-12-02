@@ -56,3 +56,14 @@ rag/index_full/
 rag/index_live/
 rag/serve_cache_full/
 classifier/data/humset_model.joblib
+
+# presentation/: only the slides PDF and the two README images are published
+presentation/*
+!presentation/slides/
+presentation/slides/*
+!presentation/slides/slides.pdf
+!presentation/slides/BDAPP_Topic_Proposal.pdf
+!presentation/figures/
+presentation/figures/*
+!presentation/figures/fig01_pipeline.png
+!presentation/figures/fig14_search_ui.png

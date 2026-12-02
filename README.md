@@ -141,7 +141,7 @@ dataset/              dataset build, outlet crosswalk, DVB-19 topic classifier, 
 classifier/           HumSet 7-label classifier, labelling tools, annotation guide
 rag/                  BGE-M3 embedding, index build, gazetteer, Gemini generation, evals
 ui/                   search demo (stdlib server + one HTML page) and live news updates
-presentation/         slides, speaker notes, figures and the scripts that make them
+presentation/         slides (PDF) and the README figures
 docs/                 full work log and round-2 results
 ```
 
