@@ -369,7 +369,7 @@ def main() -> int:
     # keep the secret in an EnvironmentFile instead of the command line.
     a.token = a.token or os.environ.get("LABEL_TOKEN") or None
 
-    for path, hint in ((a.task, "python -m classifier.sample_for_labelling"),
+    for path, hint in ((a.task, "pass --task <jsonl>, e.g. classifier/data/humset_round3_test_serve.jsonl"),
                        (a.page, "label_web.html is missing from the repo")):
         if not os.path.exists(path):
             print(f"missing {path}\n  -> {hint}", file=sys.stderr)

@@ -132,7 +132,7 @@
   <div id="done" hidden>
     <h2>All 200 labelled.</h2>
     <p>Stop the server with Ctrl-C, then measure:</p>
-    <code>python3 -m classifier.score_labels</code>
+    <code>python3 -m classifier.score_multilabel --gold &lt;labels file&gt;</code>
   </div>
 </div>
 
@@ -207,8 +207,7 @@
     </table>
 
     <p class="dim"><b>conflict</b> is first in RESOLUTION_ORDER, so where
-       conflict and politics both fit, conflict wins.<br>
-       Full version: <code>classifier/LABELLING_GUIDE.md</code></p>
+       conflict and politics both fit, conflict wins.</p>
     <button onclick="toggleHelp()">close — Esc</button>
   </div>
 </div>
