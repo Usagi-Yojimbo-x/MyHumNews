@@ -147,22 +147,23 @@ badly (rank 87). A demo built only from the wins would misrepresent it, and
 drawing from the eval set makes the panel a window onto what was actually
 measured.
 
-**Design**: a near-black field with `#223037` panels and `#DCFB71` as the single loud
-colour, laid out like a search engine: one box on the landing page, then
-results under a sticky search bar. Lime is reserved for the thing worth looking at: the matched
-gazetteer chips and the lexical bonus. A muted lilac `#B9A5E3` carries the
-per-place article count and nothing else.
+**Design**: the Teal Glass brand (same as the README charts): frosted glass cards
+on a mint-and-lilac wash, teal (`#0d9488`) as the one brand colour, Plus Jakarta Sans
+for text and JetBrains Mono for numbers. Laid out like a search engine: one box on
+the landing page, then results under a sticky search bar. The generated answer is
+marked with the brand's spark, its citations are teal pills. Light and dark themes both use the brand's
+tokens; the page follows the system setting until the reader picks one with the
+top-right toggle (saved in the browser). Gemini's light markdown (bold, `- ` bullets)
+is rendered after escaping, so model text cannot inject HTML.
 
-**Burmese on a dark field** needed two fixes that only showed up on render:
+**Burmese** needed two fixes that only showed up on render:
 
 - Snippets clamp by `-webkit-line-clamp`, never by `max-height`. A pixel cut
   slices through a row of Burmese and leaves half-drawn diacritics along the
   card edge.
 - Weight stays at 600 for titles and 400 for body, never lighter, and
-  line-height runs 2.15–2.25 — well above what Latin needs — because stacked
-  marks thin out and smear when reversed out of black. Body colour is lifted
-  to `#AEBEC6` and the base ink is off-white `#E8EDEF`, since pure white
-  haloes against pure black.
+  line-height runs 2.1–2.2, well above what Latin needs, because the marks
+  stack above and below the line.
 
 **Burmese fonts**: the system stack (`Noto Sans Myanmar`, `Myanmar MN`) comes
 first — both ship with macOS, so the page renders offline, as
