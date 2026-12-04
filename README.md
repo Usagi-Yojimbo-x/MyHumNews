@@ -93,6 +93,12 @@ index was tried and rejected (R@1 0.103 on 38k).
 - 5 of 5 out-of-scope questions refused, with no citations
 - 0 of 16 false refusals when the right article was retrieved; all 16 cited it
 - 0 invalid citations
+- **Faithfulness** of the 12 answers given *without* the right article retrieved, checked
+  with a CheckEval yes/no checklist (24 faithfulness + 2 relevance questions): a gpt-5
+  judge flagged 6 of 12, and **4 of 12 have an error confirmed against the Burmese
+  passage** (wrong figure scope, an invented source, a wrong village name, "some
+  arrested" turned into "thousands"). The judge caught 3 of 3 planted errors.
+  Details: [`rag/eval/checkeval/RESULTS.md`](rag/eval/checkeval/RESULTS.md).
 
 **Ablations** (the three planned in the proposal)
 
@@ -128,8 +134,10 @@ filter either.
 
 ## Limitations
 
-- **Faithfulness is not hand-checked yet.** 12 answers were written without the right
-  article retrieved; whether they match the Burmese still needs a human check.
+- **Faithfulness is a lower bound.** The human checklist pass marked all 12 answers
+  faithful and missed the 4 confirmed errors. The gpt-5 judge varies between runs, so
+  its clean answers are not proven clean. gpt-4o could not read the Burmese passages
+  reliably. Checking cost $1.53 in OpenAI API calls, the project's only paid spend.
 - **Small evals.** 29 retrieval questions, 5 negatives, 3 XLM-R seeds. Trust the direction
   more than the exact size.
 - **Two thin labels.** `humanitarian_access` (16 gold examples, annotator κ 0.091) and

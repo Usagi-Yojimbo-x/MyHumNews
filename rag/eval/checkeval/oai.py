@@ -17,7 +17,8 @@ ROOT = HERE.parents[2]
 LOG = HERE / "spend_log.jsonl"
 MODEL = "gpt-4o-2024-11-20"  # pinned snapshot; CheckEval used GPT-4o
 # USD per 1M tokens (input, output) for gpt-4o. Check against OpenAI's pricing page.
-PRICE = {"gpt-4o-2024-11-20": (2.50, 10.00)}
+# gpt-5 (openai.com pricing, 2026-12-04); its reasoning tokens bill as output.
+PRICE = {"gpt-4o-2024-11-20": (2.50, 10.00), "gpt-5-2025-08-07": (1.25, 10.00)}
 CAP_USD = 3.00
 
 
@@ -37,7 +38,10 @@ def spent() -> float:
 def chat(messages: list[dict], tag: str, model: str = MODEL, json_mode: bool = True) -> str:
     if spent() >= CAP_USD:
         raise SystemExit(f"spending cap reached: ${spent():.4f} >= ${CAP_USD}")
-    body = {"model": model, "messages": messages, "temperature": 0, "seed": 0}
+    pin, pout = PRICE[model]  # KeyError before the call: no unpriced model runs
+    body = {"model": model, "messages": messages}
+    if not model.startswith("gpt-5"):  # reasoning models reject temperature
+        body.update(temperature=0, seed=0)
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     req = urllib.request.Request(
@@ -54,7 +58,6 @@ def chat(messages: list[dict], tag: str, model: str = MODEL, json_mode: bool = T
                 continue
             raise SystemExit(f"OpenAI HTTP {e.code}: {e.read()[:300]!r}")
     u = d["usage"]
-    pin, pout = PRICE[model]
     usd = u["prompt_tokens"] * pin / 1e6 + u["completion_tokens"] * pout / 1e6
     with LOG.open("a") as fh:
         fh.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "tag": tag,
