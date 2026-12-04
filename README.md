@@ -34,52 +34,59 @@ directly.
 
 All numbers are measured and can be re-run; details in [`docs/WORKLOG.md`](docs/WORKLOG.md).
 
-**Humanitarian classifier** (7 labels, 383 gold articles, macro-F1 on labels with ≥20 examples)
+**Classifiers: TF-IDF vs XLM-R** (macro-F1; humanitarian: 7 labels, 383 gold articles,
+macro over the 5 labels with ≥20 examples; topics: 19 DVB desks, train ≤2024, test 2025+)
 
-| Setup | TF-IDF + LinearSVC | XLM-R (3 seeds) |
+![TF-IDF vs XLM-R](docs/figures/classifier_models.png)
+
+![Humanitarian F1 per label](docs/figures/classifier_per_label.png)
+
+XLM-R wins 16 of 19 DVB desks. Low-scoring desks are often ones DVB itself labels
+inconsistently: across 13,283 near-identical story pairs, label agreement tracks model F1
+at r = 0.874. Adding 16,087 rule-based weak labels made humanitarian TF-IDF worse
+(full text, 0.755 → 0.702).
+
+<details><summary>Numbers</summary>
+
+| Setup | TF-IDF + LinearSVC | XLM-R |
 |---|---|---|
-| Gold only, same 512 tokens | **0.727** | 0.621 |
-| + 180 targeted hand-labelled articles | 0.732 | 0.661 |
+| Humanitarian, gold only, same 512 tokens | 0.727 | 0.621 (3 seeds) |
+| Humanitarian, + 180 targeted hand-labelled articles | 0.732 | 0.661 (3 seeds) |
+| DVB topics, 62,016 articles, same 512 tokens | 0.643 | 0.672 |
 
-Per label, gold only, same 512 tokens (F1; XLM-R is the mean of 3 seeds):
-
-| Label | Gold examples | TF-IDF | XLM-R |
+| Label | Gold examples | TF-IDF | XLM-R (3-seed mean) |
 |---|---|---|---|
-| context | 186 | **0.810** | 0.730 |
-| shock_event | 179 | **0.861** | 0.812 |
-| casualties | 85 | **0.733** | 0.607 |
-| other | 69 | **0.760** | 0.602 |
-| displacement | 46 | **0.472** | 0.356 |
+| context | 186 | 0.810 | 0.730 |
+| shock_event | 179 | 0.861 | 0.812 |
+| casualties | 85 | 0.733 | 0.607 |
+| other | 69 | 0.760 | 0.602 |
+| displacement | 46 | 0.472 | 0.356 |
 | humanitarian_access | 16 | 0.000 | 0.092 |
 | information_communication | 6 | 0.000 | 0.013 |
 
-Macro-F1 above is over the first five; the last two have too few examples to measure.
-Adding 16,087 rule-based weak labels made TF-IDF worse (full text, 0.755 → 0.702).
-
-**Topic classifier** (19 DVB desks, train ≤2024, test 2025+, 62,016 articles)
-
-| Model | Macro-F1 |
-|---|---|
-| TF-IDF + LinearSVC, same 512 tokens | 0.643 |
-| XLM-R base | **0.672** (wins 16 of 19 desks) |
-
-Low-scoring desks are often ones DVB itself labels inconsistently: across 13,283
-near-identical story pairs, label agreement tracks model F1 at r = 0.874.
+</details>
 
 **Retrieval** (29 known-item questions, written against the 38,092-article 2025+ index)
 
-| Method | Index | R@1 | R@5 | R@10 | MRR |
-|---|---|---|---|---|---|
-| BGE-M3 dense | 38k | 0.207 | 0.414 | 0.517 | 0.310 |
-| + 54-place Burmese gazetteer | 38k | **0.276** | **0.483** | **0.586** | **0.391** |
-| Chunked index (rejected) | 38k | 0.103 | | | |
-| BGE-M3 dense | 134k | 0.103 | 0.345 | 0.414 | 0.222 |
-| + gazetteer (deployed) | 134k | 0.172 | 0.414 | 0.517 | 0.283 |
+![Retrieval](docs/figures/retrieval.png)
 
 Translated names (NUG, WFP) match their Burmese well; names written by sound
 (Mandalay, Myingyan) don't, which is what the gazetteer fixes. The 134k index finds
 the same targets less often because 3.5x more articles compete for each one; the
-questions were written for the 38k index, so these are not new questions.
+questions were written for the 38k index, so these are not new questions. A chunked
+index was tried and rejected (R@1 0.103 on 38k).
+
+<details><summary>Numbers</summary>
+
+| Method | Index | R@1 | R@5 | R@10 | MRR |
+|---|---|---|---|---|---|
+| BGE-M3 dense | 38k | 0.207 | 0.414 | 0.517 | 0.310 |
+| + 54-place Burmese gazetteer | 38k | 0.276 | 0.483 | 0.586 | 0.391 |
+| Chunked index (rejected) | 38k | 0.103 | | | |
+| BGE-M3 dense | 134k | 0.103 | 0.345 | 0.414 | 0.222 |
+| + gazetteer (deployed) | 134k | 0.172 | 0.414 | 0.517 | 0.283 |
+
+</details>
 
 **Answers** (Gemini free tier, top 8 passages, 49 questions)
 
@@ -89,11 +96,22 @@ questions were written for the 38k index, so these are not new questions.
 
 **Ablations** (the three planned in the proposal)
 
-- *TF-IDF vs XLM-R:* the classifier tables above.
+- *TF-IDF vs XLM-R:* the classifier charts above.
 - *Zawgyi on/off:* not run, because there is almost no Zawgyi to convert: 4 of 134,341
   articles (all DVB, 2021–2023) contain Zawgyi fragments. A converter would only risk
   corrupting the other 134,337.
 - *RAG with/without the label filter* (same 29 questions, deployed ranking):
+
+![Label filter ablation](docs/figures/label_filter.png)
+
+The filter halves the search space without losing any target in the top 10, but it
+doesn't find more of them either: it moves 2–5 targets higher, all of them ones already
+found or still missed (MRR +0.005 to +0.009). The question labels were written by someone
+who had read the target article, so that row is a best case. One target (K21) is
+mislabelled by the classifier and gets filtered out; it wasn't in the top 10 without the
+filter either.
+
+<details><summary>Numbers</summary>
 
 | Filter | Index | Articles searched | R@1 | R@10 | MRR |
 |---|---|---|---|---|---|
@@ -104,11 +122,7 @@ questions were written for the 38k index, so these are not new questions.
 | humanitarian articles only | 134k | 84% | 0.172 | 0.517 | 0.290 |
 | the question's own labels | 134k | 50% | 0.172 | 0.517 | 0.292 |
 
-  The filter halves the search space without losing any target in the top 10, but it
-  doesn't find more of them either: it moves 2–5 targets higher, all of them ones
-  already found or still missed (MRR +0.005 to +0.009). The question labels were written by someone who had read the target article,
-  so that row is a best case. One target (K21) is mislabelled by the classifier and gets
-  filtered out; it wasn't in the top 10 without the filter either.
+</details>
 
 ![Search UI](presentation/figures/fig14_search_ui.png)
 
@@ -180,7 +194,7 @@ classifier/           HumSet 7-label classifier, labelling tools, annotation gui
 rag/                  BGE-M3 embedding, index build, gazetteer, Gemini generation, evals
 ui/                   search demo (stdlib server + one HTML page) and live news updates
 presentation/         slides (PDF) and the README figures
-docs/                 full work log and round-2 results
+docs/                 work log, round-2 results, README charts (charts/ -> figures/)
 ```
 
 ## Data
