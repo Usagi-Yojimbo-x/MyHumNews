@@ -1,0 +1,172 @@
+{
+ "rule": "Answer every question yes or no. If the answer contains nothing of that kind (e.g. no percentages), answer yes.",
+ "dimensions": {
+  "faithfulness": {
+   "definition": "Every claim in the answer is stated in the passages it was given; nothing is added, changed or overstated.",
+   "questions": [
+    {
+     "id": "F01",
+     "sub": "entities",
+     "src": "seed",
+     "q": "Are all people and organisations named in the answer mentioned in the passages?"
+    },
+    {
+     "id": "F02",
+     "sub": "entities",
+     "src": "seed",
+     "q": "Are all places named in the answer mentioned in the passages, with the same location?"
+    },
+    {
+     "id": "F03",
+     "sub": "entities",
+     "src": "diversification",
+     "q": "Are the roles or affiliations of the named entities in the answer accurately reflected as described in the passages?"
+    },
+    {
+     "id": "F04",
+     "sub": "entities",
+     "src": "diversification",
+     "q": "Are the relationships between named entities in the answer consistent with those mentioned in the passages?"
+    },
+    {
+     "id": "F05",
+     "sub": "entities",
+     "src": "elaboration",
+     "q": "Are the geographic details (e.g., regions, towns, or landmarks) associated with the places in the answer consistent with the passages?"
+    },
+    {
+     "id": "F06",
+     "sub": "numbers_and_dates",
+     "src": "seed",
+     "q": "Do all numbers in the answer (deaths, people displaced, counts, amounts) match the passages?"
+    },
+    {
+     "id": "F07",
+     "sub": "numbers_and_dates",
+     "src": "seed",
+     "q": "Do all dates and time references in the answer match the passages?"
+    },
+    {
+     "id": "F08",
+     "sub": "numbers_and_dates",
+     "src": "diversification",
+     "q": "Do all percentages or proportions mentioned in the answer align with the passages?"
+    },
+    {
+     "id": "F09",
+     "sub": "numbers_and_dates",
+     "src": "diversification",
+     "q": "Are all timeframes or durations in the answer consistent with the passages?"
+    },
+    {
+     "id": "F10",
+     "sub": "numbers_and_dates",
+     "src": "diversification",
+     "q": "Do all numerical comparisons or trends in the answer accurately reflect the passages?"
+    },
+    {
+     "id": "F11",
+     "sub": "events_and_actors",
+     "src": "seed",
+     "q": "Is every event in the answer reported in the passages?"
+    },
+    {
+     "id": "F12",
+     "sub": "events_and_actors",
+     "src": "seed",
+     "q": "Is each action attributed to the same actor as in the passages?"
+    },
+    {
+     "id": "F13",
+     "sub": "events_and_actors",
+     "src": "diversification",
+     "q": "Does the answer accurately reflect the sequence of events as described in the passages?"
+    },
+    {
+     "id": "F14",
+     "sub": "citations",
+     "src": "seed",
+     "q": "Does each cited passage support the claim it is attached to?"
+    },
+    {
+     "id": "F15",
+     "sub": "citations",
+     "src": "seed",
+     "q": "Is every factual claim in the answer backed by at least one cited passage?"
+    },
+    {
+     "id": "F16",
+     "sub": "citations",
+     "src": "diversification",
+     "q": "Does the answer accurately attribute information to the correct passages?"
+    },
+    {
+     "id": "F17",
+     "sub": "citations",
+     "src": "diversification",
+     "q": "Are all citations relevant and directly related to the claims they support?"
+    },
+    {
+     "id": "F18",
+     "sub": "citations",
+     "src": "elaboration",
+     "q": "Is every claim free of contradiction by the passage it cites?",
+     "edited": true
+    },
+    {
+     "id": "F19",
+     "sub": "certainty_and_scope",
+     "src": "seed",
+     "q": "Does the answer keep claims as claims (e.g. 'X said', 'reportedly') where the passages report them that way?"
+    },
+    {
+     "id": "F20",
+     "sub": "certainty_and_scope",
+     "src": "seed",
+     "q": "Does the answer avoid generalising beyond the passages (e.g. one township stated as a whole region)?"
+    },
+    {
+     "id": "F21",
+     "sub": "certainty_and_scope",
+     "src": "diversification",
+     "q": "Does the answer avoid implying certainty when the passages express uncertainty or speculation?"
+    },
+    {
+     "id": "F22",
+     "sub": "certainty_and_scope",
+     "src": "diversification",
+     "q": "Does the answer refrain from extrapolating specific details to broader contexts not supported by the passages?"
+    },
+    {
+     "id": "F23",
+     "sub": "certainty_and_scope",
+     "src": "diversification",
+     "q": "Does the answer accurately reflect the scope or scale of events as described in the passages without exaggeration?"
+    },
+    {
+     "id": "F24",
+     "sub": "certainty_and_scope",
+     "src": "elaboration",
+     "q": "Does the answer maintain the specific details provided in the passages without omitting qualifiers or context that affect the scope of the claims?"
+    }
+   ]
+  },
+  "relevance": {
+   "definition": "The answer addresses the question that was asked, and refuses only when the passages do not cover it.",
+   "questions": [
+    {
+     "id": "R01",
+     "sub": "addresses_question",
+     "src": "seed",
+     "q": "Does the answer respond to the specific question asked rather than a related topic?"
+    },
+    {
+     "id": "R02",
+     "sub": "refusal",
+     "src": "seed",
+     "q": "If the passages do not cover the question, does the answer say so instead of answering?"
+    }
+   ]
+  }
+ }
+}

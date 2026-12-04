@@ -1,0 +1,646 @@
+{
+ "faithfulness": {
+  "entities": {
+   "seed": [
+    "Are all people and organisations named in the answer mentioned in the passages?",
+    "Are all places named in the answer mentioned in the passages, with the same location?"
+   ],
+   "diversification": [
+    "Are all events involving named entities in the answer consistent with the events described in the passages?",
+    "Are the roles or affiliations of the named entities in the answer accurately reflected as described in the passages?",
+    "Are the relationships between named entities in the answer consistent with those mentioned in the passages?"
+   ],
+   "elaboration": [
+    "Are the roles or affiliations of all people and organizations in the answer consistent with the information in the passages?",
+    "Are the relationships between the named entities in the answer accurately reflected as described in the passages?",
+    "Are the geographic details (e.g., regions, towns, or landmarks) associated with the places in the answer consistent with the passages?"
+   ]
+  },
+  "numbers_and_dates": {
+   "seed": [
+    "Do all numbers in the answer (deaths, people displaced, counts, amounts) match the passages?",
+    "Do all dates and time references in the answer match the passages?"
+   ],
+   "diversification": [
+    "Do all percentages or proportions mentioned in the answer align with the passages?",
+    "Are all timeframes or durations in the answer consistent with the passages?",
+    "Do all numerical comparisons or trends in the answer accurately reflect the passages?"
+   ],
+   "elaboration": [
+    "Do all numerical figures in the answer (e.g., casualties, displaced individuals, aid amounts) align exactly with the corresponding figures in the passages?",
+    "Are all percentages or proportions mentioned in the answer consistent with those provided in the passages?",
+    "Do all specific timeframes (e.g., 'last week', 'over the past month') in the answer accurately reflect the timeframes stated in the passages?",
+    "Are all event dates or chronological sequences in the answer consistent with the dates provided in the passages?"
+   ]
+  },
+  "events_and_actors": {
+   "seed": [
+    "Is every event in the answer reported in the passages?",
+    "Is each action attributed to the same actor as in the passages?"
+   ],
+   "diversification": [
+    "Does the answer accurately reflect the sequence of events as described in the passages?",
+    "Are all actors mentioned in the answer represented with the same roles or responsibilities as in the passages?",
+    "Does the answer avoid introducing events or actors not present in the passages?"
+   ],
+   "elaboration": [
+    "Does the answer accurately reflect the timeline of events as reported in the passages?",
+    "Are the specific details of the events (e.g., locations, numbers, outcomes) consistent with the passages?",
+    "Are all actors involved in the events correctly identified and matched to their actions as described in the passages?",
+    "Are there any events or actions in the answer that are not mentioned in the passages?"
+   ]
+  },
+  "citations": {
+   "seed": [
+    "Does each cited passage support the claim it is attached to?",
+    "Is every factual claim in the answer backed by at least one cited passage?"
+   ],
+   "diversification": [
+    "Does the answer accurately attribute information to the correct passages?",
+    "Are all citations relevant and directly related to the claims they support?",
+    "Is there any information in the answer that lacks a corresponding citation from the passages?"
+   ],
+   "elaboration": [
+    "Does the cited passage explicitly mention or imply the specific detail or fact it is used to support?",
+    "Are there any claims in the answer that lack a corresponding citation from the retrieved passages?",
+    "Do the citations provided directly address the context or subject of the claim they are attached to?",
+    "Are there any instances where the cited passage contradicts the claim it is supposed to support?"
+   ]
+  },
+  "certainty_and_scope": {
+   "seed": [
+    "Does the answer keep claims as claims (e.g. 'X said', 'reportedly') where the passages report them that way?",
+    "Does the answer avoid generalising beyond the passages (e.g. one township stated as a whole region)?"
+   ],
+   "diversification": [
+    "Does the answer avoid implying certainty when the passages express uncertainty or speculation?",
+    "Does the answer refrain from extrapolating specific details to broader contexts not supported by the passages?",
+    "Does the answer accurately reflect the scope or scale of events as described in the passages without exaggeration?"
+   ],
+   "elaboration": [
+    "Does the answer accurately reflect the level of certainty expressed in the passages (e.g., avoiding presenting speculation as fact)?",
+    "Does the answer avoid extrapolating information to a broader context than what is explicitly mentioned in the passages?",
+    "Does the answer maintain the specific details provided in the passages without omitting qualifiers or context that affect the scope of the claims?",
+    "Does the answer refrain from introducing new information or interpretations not present in the passages?"
+   ]
+  },
+  "_candidates": [
+   {
+    "sub": "entities",
+    "src": "seed",
+    "q": "Are all people and organisations named in the answer mentioned in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "entities",
+    "src": "seed",
+    "q": "Are all places named in the answer mentioned in the passages, with the same location?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "entities",
+    "src": "diversification",
+    "q": "Are all events involving named entities in the answer consistent with the events described in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "entities",
+    "src": "diversification",
+    "q": "Are the roles or affiliations of the named entities in the answer accurately reflected as described in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "entities",
+    "src": "diversification",
+    "q": "Are the relationships between named entities in the answer consistent with those mentioned in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "entities",
+    "src": "elaboration",
+    "q": "Are the roles or affiliations of all people and organizations in the answer consistent with the information in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 3,
+    "keep": false
+   },
+   {
+    "sub": "entities",
+    "src": "elaboration",
+    "q": "Are the relationships between the named entities in the answer accurately reflected as described in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 4,
+    "keep": false
+   },
+   {
+    "sub": "entities",
+    "src": "elaboration",
+    "q": "Are the geographic details (e.g., regions, towns, or landmarks) associated with the places in the answer consistent with the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "seed",
+    "q": "Do all numbers in the answer (deaths, people displaced, counts, amounts) match the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "seed",
+    "q": "Do all dates and time references in the answer match the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "diversification",
+    "q": "Do all percentages or proportions mentioned in the answer align with the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "diversification",
+    "q": "Are all timeframes or durations in the answer consistent with the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "diversification",
+    "q": "Do all numerical comparisons or trends in the answer accurately reflect the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "elaboration",
+    "q": "Do all numerical figures in the answer (e.g., casualties, displaced individuals, aid amounts) align exactly with the corresponding figures in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 8,
+    "keep": false
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "elaboration",
+    "q": "Are all percentages or proportions mentioned in the answer consistent with those provided in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 10,
+    "keep": false
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "elaboration",
+    "q": "Do all specific timeframes (e.g., 'last week', 'over the past month') in the answer accurately reflect the timeframes stated in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 11,
+    "keep": false
+   },
+   {
+    "sub": "numbers_and_dates",
+    "src": "elaboration",
+    "q": "Are all event dates or chronological sequences in the answer consistent with the dates provided in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 9,
+    "keep": false
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "seed",
+    "q": "Is every event in the answer reported in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "seed",
+    "q": "Is each action attributed to the same actor as in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "diversification",
+    "q": "Does the answer accurately reflect the sequence of events as described in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "diversification",
+    "q": "Are all actors mentioned in the answer represented with the same roles or responsibilities as in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 3,
+    "keep": false
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "diversification",
+    "q": "Does the answer avoid introducing events or actors not present in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 17,
+    "keep": false
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "elaboration",
+    "q": "Does the answer accurately reflect the timeline of events as reported in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 19,
+    "keep": false
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "elaboration",
+    "q": "Are the specific details of the events (e.g., locations, numbers, outcomes) consistent with the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "elaboration",
+    "q": "Are all actors involved in the events correctly identified and matched to their actions as described in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 18,
+    "keep": false
+   },
+   {
+    "sub": "events_and_actors",
+    "src": "elaboration",
+    "q": "Are there any events or actions in the answer that are not mentioned in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 21,
+    "keep": false
+   },
+   {
+    "sub": "citations",
+    "src": "seed",
+    "q": "Does each cited passage support the claim it is attached to?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "citations",
+    "src": "seed",
+    "q": "Is every factual claim in the answer backed by at least one cited passage?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "citations",
+    "src": "diversification",
+    "q": "Does the answer accurately attribute information to the correct passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "citations",
+    "src": "diversification",
+    "q": "Are all citations relevant and directly related to the claims they support?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "citations",
+    "src": "diversification",
+    "q": "Is there any information in the answer that lacks a corresponding citation from the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 27,
+    "keep": false
+   },
+   {
+    "sub": "citations",
+    "src": "elaboration",
+    "q": "Does the cited passage explicitly mention or imply the specific detail or fact it is used to support?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 26,
+    "keep": false
+   },
+   {
+    "sub": "citations",
+    "src": "elaboration",
+    "q": "Are there any claims in the answer that lack a corresponding citation from the retrieved passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 30,
+    "keep": false
+   },
+   {
+    "sub": "citations",
+    "src": "elaboration",
+    "q": "Do the citations provided directly address the context or subject of the claim they are attached to?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 29,
+    "keep": false
+   },
+   {
+    "sub": "citations",
+    "src": "elaboration",
+    "q": "Are there any instances where the cited passage contradicts the claim it is supposed to support?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "seed",
+    "q": "Does the answer keep claims as claims (e.g. 'X said', 'reportedly') where the passages report them that way?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "seed",
+    "q": "Does the answer avoid generalising beyond the passages (e.g. one township stated as a whole region)?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "diversification",
+    "q": "Does the answer avoid implying certainty when the passages express uncertainty or speculation?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "diversification",
+    "q": "Does the answer refrain from extrapolating specific details to broader contexts not supported by the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "diversification",
+    "q": "Does the answer accurately reflect the scope or scale of events as described in the passages without exaggeration?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "elaboration",
+    "q": "Does the answer accurately reflect the level of certainty expressed in the passages (e.g., avoiding presenting speculation as fact)?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 37,
+    "keep": false
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "elaboration",
+    "q": "Does the answer avoid extrapolating information to a broader context than what is explicitly mentioned in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 38,
+    "keep": false
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "elaboration",
+    "q": "Does the answer maintain the specific details provided in the passages without omitting qualifiers or context that affect the scope of the claims?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "certainty_and_scope",
+    "src": "elaboration",
+    "q": "Does the answer refrain from introducing new information or interpretations not present in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   }
+  ]
+ },
+ "relevance": {
+  "addresses_question": {
+   "seed": [
+    "Does the answer respond to the specific question asked rather than a related topic?"
+   ],
+   "diversification": [
+    "Does the answer directly engage with the main focus of the question without deviating to unrelated details?",
+    "Is the answer specifically tailored to the information requested in the question rather than providing general or tangential information?",
+    "Does the answer avoid addressing topics not explicitly mentioned or implied in the question?"
+   ],
+   "elaboration": [
+    "Does the answer directly address the main topic or issue raised in the question?",
+    "Does the answer avoid introducing unrelated or tangential information not relevant to the question?",
+    "Does the answer provide information that aligns with the specific focus or scope of the question?"
+   ]
+  },
+  "refusal": {
+   "seed": [
+    "If the passages do not cover the question, does the answer say so instead of answering?"
+   ],
+   "diversification": [
+    "Does the answer explicitly state that the passages do not provide relevant information when refusing to answer?",
+    "When the passages lack information to address the question, does the answer avoid making unsupported claims?",
+    "If the passages are unrelated to the question, does the answer refrain from speculating or providing an unrelated response?"
+   ],
+   "elaboration": [
+    "Does the answer explicitly state that the passages do not cover the question when refusing to answer?",
+    "Does the answer avoid providing speculative or unrelated information when the passages do not cover the question?",
+    "Does the answer clearly indicate that it is refusing due to lack of relevant information in the passages?"
+   ]
+  },
+  "_candidates": [
+   {
+    "sub": "addresses_question",
+    "src": "seed",
+    "q": "Does the answer respond to the specific question asked rather than a related topic?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "addresses_question",
+    "src": "diversification",
+    "q": "Does the answer directly engage with the main focus of the question without deviating to unrelated details?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 0,
+    "keep": false
+   },
+   {
+    "sub": "addresses_question",
+    "src": "diversification",
+    "q": "Is the answer specifically tailored to the information requested in the question rather than providing general or tangential information?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 0,
+    "keep": false
+   },
+   {
+    "sub": "addresses_question",
+    "src": "diversification",
+    "q": "Does the answer avoid addressing topics not explicitly mentioned or implied in the question?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 0,
+    "keep": false
+   },
+   {
+    "sub": "addresses_question",
+    "src": "elaboration",
+    "q": "Does the answer directly address the main topic or issue raised in the question?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 0,
+    "keep": false
+   },
+   {
+    "sub": "addresses_question",
+    "src": "elaboration",
+    "q": "Does the answer avoid introducing unrelated or tangential information not relevant to the question?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 0,
+    "keep": false
+   },
+   {
+    "sub": "addresses_question",
+    "src": "elaboration",
+    "q": "Does the answer provide information that aligns with the specific focus or scope of the question?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 0,
+    "keep": false
+   },
+   {
+    "sub": "refusal",
+    "src": "seed",
+    "q": "If the passages do not cover the question, does the answer say so instead of answering?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": null,
+    "keep": true
+   },
+   {
+    "sub": "refusal",
+    "src": "diversification",
+    "q": "Does the answer explicitly state that the passages do not provide relevant information when refusing to answer?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 7,
+    "keep": false
+   },
+   {
+    "sub": "refusal",
+    "src": "diversification",
+    "q": "When the passages lack information to address the question, does the answer avoid making unsupported claims?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 7,
+    "keep": false
+   },
+   {
+    "sub": "refusal",
+    "src": "diversification",
+    "q": "If the passages are unrelated to the question, does the answer refrain from speculating or providing an unrelated response?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 7,
+    "keep": false
+   },
+   {
+    "sub": "refusal",
+    "src": "elaboration",
+    "q": "Does the answer explicitly state that the passages do not cover the question when refusing to answer?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 7,
+    "keep": false
+   },
+   {
+    "sub": "refusal",
+    "src": "elaboration",
+    "q": "Does the answer avoid providing speculative or unrelated information when the passages do not cover the question?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 7,
+    "keep": false
+   },
+   {
+    "sub": "refusal",
+    "src": "elaboration",
+    "q": "Does the answer clearly indicate that it is refusing due to lack of relevant information in the passages?",
+    "alignment": true,
+    "dimension_consistent": true,
+    "redundant_with": 7,
+    "keep": false
+   }
+  ]
+ }
+}

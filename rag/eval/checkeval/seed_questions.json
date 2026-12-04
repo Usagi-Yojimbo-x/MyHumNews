@@ -1,0 +1,41 @@
+{
+  "_about": "CheckEval steps 1-2 (human-written): dimensions, sub-dimensions, seed questions. 'yes' must always mean better quality. 'the passages' = the 8 retrieved passages the model was given (title + first 1800 chars).",
+  "dimensions": {
+    "faithfulness": {
+      "definition": "Every claim in the answer is stated in the passages it was given; nothing is added, changed or overstated.",
+      "sub_dimensions": {
+        "entities": [
+          "Are all people and organisations named in the answer mentioned in the passages?",
+          "Are all places named in the answer mentioned in the passages, with the same location?"
+        ],
+        "numbers_and_dates": [
+          "Do all numbers in the answer (deaths, people displaced, counts, amounts) match the passages?",
+          "Do all dates and time references in the answer match the passages?"
+        ],
+        "events_and_actors": [
+          "Is every event in the answer reported in the passages?",
+          "Is each action attributed to the same actor as in the passages?"
+        ],
+        "citations": [
+          "Does each cited passage support the claim it is attached to?",
+          "Is every factual claim in the answer backed by at least one cited passage?"
+        ],
+        "certainty_and_scope": [
+          "Does the answer keep claims as claims (e.g. 'X said', 'reportedly') where the passages report them that way?",
+          "Does the answer avoid generalising beyond the passages (e.g. one township stated as a whole region)?"
+        ]
+      }
+    },
+    "relevance": {
+      "definition": "The answer addresses the question that was asked, and refuses only when the passages do not cover it.",
+      "sub_dimensions": {
+        "addresses_question": [
+          "Does the answer respond to the specific question asked rather than a related topic?"
+        ],
+        "refusal": [
+          "If the passages do not cover the question, does the answer say so instead of answering?"
+        ]
+      }
+    }
+  }
+}

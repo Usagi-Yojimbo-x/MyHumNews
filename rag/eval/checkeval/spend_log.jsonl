@@ -1,0 +1,16 @@
+{"t": "2026-12-04T22:05:37", "tag": "augment:faithfulness:entities:diversification", "model": "gpt-4o-2024-11-20", "in": 195, "out": 63, "usd": 0.001118}
+{"t": "2026-12-04T22:05:38", "tag": "augment:faithfulness:entities:elaboration", "model": "gpt-4o-2024-11-20", "in": 190, "out": 74, "usd": 0.001215}
+{"t": "2026-12-04T22:05:39", "tag": "augment:faithfulness:numbers_and_dates:diversification", "model": "gpt-4o-2024-11-20", "in": 200, "out": 50, "usd": 0.001}
+{"t": "2026-12-04T22:05:40", "tag": "augment:faithfulness:numbers_and_dates:elaboration", "model": "gpt-4o-2024-11-20", "in": 195, "out": 106, "usd": 0.001547}
+{"t": "2026-12-04T22:05:41", "tag": "augment:faithfulness:events_and_actors:diversification", "model": "gpt-4o-2024-11-20", "in": 191, "out": 56, "usd": 0.001038}
+{"t": "2026-12-04T22:05:43", "tag": "augment:faithfulness:events_and_actors:elaboration", "model": "gpt-4o-2024-11-20", "in": 186, "out": 83, "usd": 0.001295}
+{"t": "2026-12-04T22:05:44", "tag": "augment:faithfulness:citations:diversification", "model": "gpt-4o-2024-11-20", "in": 191, "out": 48, "usd": 0.000958}
+{"t": "2026-12-04T22:05:46", "tag": "augment:faithfulness:citations:elaboration", "model": "gpt-4o-2024-11-20", "in": 186, "out": 81, "usd": 0.001275}
+{"t": "2026-12-04T22:05:47", "tag": "augment:faithfulness:certainty_and_scope:diversification", "model": "gpt-4o-2024-11-20", "in": 214, "out": 61, "usd": 0.001145}
+{"t": "2026-12-04T22:05:49", "tag": "augment:faithfulness:certainty_and_scope:elaboration", "model": "gpt-4o-2024-11-20", "in": 209, "out": 95, "usd": 0.001472}
+{"t": "2026-12-04T22:05:53", "tag": "filter:faithfulness", "model": "gpt-4o-2024-11-20", "in": 1268, "out": 1165, "usd": 0.01482}
+{"t": "2026-12-04T22:05:54", "tag": "augment:relevance:addresses_question:diversification", "model": "gpt-4o-2024-11-20", "in": 175, "out": 63, "usd": 0.001068}
+{"t": "2026-12-04T22:05:55", "tag": "augment:relevance:addresses_question:elaboration", "model": "gpt-4o-2024-11-20", "in": 170, "out": 56, "usd": 0.000985}
+{"t": "2026-12-04T22:05:56", "tag": "augment:relevance:refusal:diversification", "model": "gpt-4o-2024-11-20", "in": 177, "out": 66, "usd": 0.001102}
+{"t": "2026-12-04T22:05:57", "tag": "augment:relevance:refusal:elaboration", "model": "gpt-4o-2024-11-20", "in": 172, "out": 63, "usd": 0.00106}
+{"t": "2026-12-04T22:05:59", "tag": "filter:relevance", "model": "gpt-4o-2024-11-20", "in": 509, "out": 399, "usd": 0.005262}

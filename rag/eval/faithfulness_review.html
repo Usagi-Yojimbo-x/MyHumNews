@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckEval faithfulness review · MyHumNews</title>
+<!-- Served by rag/eval/faithfulness_review.py. Article text arrives from /task
+     at runtime and is never stored in this file. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page:#f2f6f5; --wash-1:#c9f2ea; --wash-2:#e6e1fb;
+    --surface:#fff; --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.72);
+    --glass-line:rgba(255,255,255,.85); --line:rgba(20,22,28,.07); --border:rgba(20,22,28,.08);
+    --ink:#14161c; --ink-2:#474b55; --muted:#636773; --on-ink:#fff;
+    --brand:#0d9488; --brand-soft:#ccfbf1; --brand-ink:#0f766e;
+    --green-soft:#dcf5e9; --green-deep:#137a4d;
+    --danger:#d9483b; --danger-soft:#fdecea; --danger-ink:#b42318;
+    --warning:#d97706; --warning-soft:#fff6e4; --warning-ink:#7a5310;
+    --shadow-card:0 2px 6px rgba(30,30,60,.04),0 18px 40px rgba(60,50,120,.07);
+    --shadow-float:0 8px 24px rgba(40,40,80,.08);
+    --mm:"Noto Sans Myanmar","Myanmar MN","Myanmar Sangam MN","Padauk",sans-serif;
+    --ui:"Plus Jakarta Sans",-apple-system,"Segoe UI",sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font:14px/1.55 var(--ui);-webkit-font-smoothing:antialiased;
+       min-height:100vh;background:radial-gradient(1100px 620px at 0% 0%,var(--wash-1),transparent 60%),
+       radial-gradient(900px 600px at 100% 0%,var(--wash-2),transparent 60%),var(--page);background-attachment:fixed}
+  button{font-family:var(--ui)}
+  .label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .top{display:flex;align-items:center;gap:14px;padding:14px 32px;border-bottom:1px solid var(--line)}
+  .top h1{font-size:16px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .mark{width:28px;height:28px;border-radius:8px;background:#14161c;display:grid;
+        grid-template-columns:1fr 1fr;gap:3px;padding:6px}
+  .mark i{background:#fff;border-radius:2px}.mark i:nth-child(2){background:#5eead4}
+  .prog{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .qs{display:flex;gap:6px;padding:14px 32px 0;flex-wrap:wrap}
+  .qs button{border:1px solid var(--glass-line);background:var(--glass);border-radius:999px;cursor:pointer;
+       padding:5px 11px;font:600 12.5px var(--mono);color:var(--ink-2);display:flex;gap:6px;align-items:center}
+  .qs button i{width:7px;height:7px;border-radius:99px;background:var(--border)}
+  .qs button.done i{background:var(--brand)} .qs button.part i{background:var(--warning)}
+  .qs button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:18px 32px 48px;
+        max-width:1600px;margin:0 auto}
+  .card{background:var(--glass);border:1px solid var(--glass-line);border-radius:28px;box-shadow:var(--shadow-card);
+        backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);padding:24px 26px}
+  .q{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3;margin:6px 0 4px}
+  .meta{font-size:12.5px;color:var(--muted)}
+  .full{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--glass-strong);
+        font-size:13.5px;color:var(--ink-2);line-height:1.65;white-space:pre-line}
+  h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 4px}
+  .hint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+  .full .c,.meta .c{font:600 11.5px var(--mono);color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;
+        padding:1px 7px;margin:0 2px;cursor:pointer}
+  .sub{font-size:12px;font-weight:600;color:var(--ink-2);margin:14px 0 2px}
+  .item{display:flex;gap:12px;align-items:center;padding:8px 10px;margin:0 -10px;border-radius:12px;cursor:pointer}
+  .item.cur{background:linear-gradient(90deg,rgba(13,148,136,.08),transparent)}
+  .item .id{font:600 11.5px var(--mono);color:var(--muted);min-width:28px}
+  .item .txt{flex:1;font-size:14px;line-height:1.45}
+  .item .row{margin:0;flex-wrap:nowrap}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .opt{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 13px;
+       font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:.15s ease}
+  .opt:hover{color:var(--ink)}
+  .opt.yes.on{background:var(--green-soft);color:var(--green-deep);border-color:transparent}
+  .opt.no.on{background:var(--danger-soft);color:var(--danger-ink);border-color:transparent}
+  .score{font:600 12.5px var(--mono);color:var(--muted);text-transform:none;letter-spacing:0;margin-left:8px}
+  textarea{width:100%;min-height:64px;border:1px solid var(--border);background:var(--surface);border-radius:16px;
+           padding:10px 14px;font:14px/1.5 var(--ui);color:var(--ink);resize:vertical;margin-top:6px}
+  .actions{display:flex;gap:10px;align-items:center;margin-top:16px}
+  .primary{background:var(--ink);color:var(--on-ink);border:0;border-radius:999px;padding:10px 20px;font-size:13.5px;
+           font-weight:600;cursor:pointer;transition:transform .15s ease}
+  .primary:hover{transform:translateY(-1px)}
+  .primary:disabled{opacity:.4;cursor:default;transform:none}
+  .saved{font-size:12.5px;color:var(--muted)}
+  .saved::before{content:"";display:inline-block;width:6px;height:6px;border-radius:99px;background:var(--brand);
+                 margin-right:7px;vertical-align:middle}
+  /* passages */
+  .side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;
+       font:700 12px var(--mono);color:var(--muted);cursor:pointer}
+  .tabs button.cited{color:var(--brand-ink);background:var(--brand-soft);border-color:transparent}
+  .tabs button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+  .pmeta{font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pmeta a{color:var(--brand-ink);font-weight:600;text-decoration:none}
+  .ptitle{font-family:var(--mm);font-size:18px;line-height:2.1;font-weight:600;margin:6px 0 4px}
+  /* Burmese: marks stack above and below, so generous line-height, never light weights */
+  .ptext{font-family:var(--mm);font-size:15.5px;line-height:2.2;color:var(--ink);overflow-y:auto;
+         white-space:pre-wrap;overflow-wrap:anywhere;padding-right:6px}
+  .ptext mark{background:#fde68a;border-radius:3px}
+  .find{display:flex;gap:8px;margin:8px 0 6px}
+  .find input{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 14px;
+              font:13px var(--ui);color:var(--ink);outline:0}
+  .find input:focus{box-shadow:0 0 0 4px rgba(20,184,166,.12)}
+  .keys{font-size:12px;color:var(--muted);margin-top:14px}
+  kbd{font:600 11px var(--mono);border:1px solid var(--border);border-radius:5px;padding:1px 5px;background:var(--surface)}
+  @media (max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="top"><span class="mark"><i></i><i></i><i></i><i></i></span><h1>CheckEval faithfulness review</h1>
+  <span class="prog" id="prog"></span></div>
+<div class="qs" id="qs"></div>
+<div class="wrap">
+  <div class="card" id="main"></div>
+  <div class="card side" id="side"></div>
+</div>
+<script>
+// CheckEval: every answer gets the same frozen yes/no checklist ("yes" = better);
+// score per dimension = share of yes. Checklist comes from checkeval/checklist.json.
+let TASK = [], CL = null, QS = [], LABS = {}, cur = 0, sel = 0, pas = 0;
+const $ = id => document.getElementById(id);
+const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SUB = s => s.replace(/_/g, " ");
+
+function blank(t){ return {qid:t.qid, question:t.question, answer:t.answer, answers:{}, note:"", done:false}; }
+function lab(){ const t = TASK[cur]; return LABS[t.qid] ||= blank(t); }
+function nDone(l){ return QS.filter(q => l.answers[q.id]).length; }
+function complete(l){ return nDone(l) === QS.length; }
+
+function renderList(){
+  $("qs").innerHTML = TASK.map((t, i) => {
+    const l = LABS[t.qid];
+    const st = l && l.done ? "done" : l && nDone(l) ? "part" : "";
+    return `<button class="${st}${i === cur ? " on" : ""}" data-i="${i}"><i></i>${t.qid}</button>`;
+  }).join("");
+  document.querySelectorAll("#qs button").forEach(b => b.onclick = () => go(+b.dataset.i));
+  const n = Object.values(LABS).filter(l => l.done).length;
+  $("prog").textContent = `${n} / ${TASK.length} reviewed`;
+}
+
+function opt(cls, val, on, label){ return `<button class="opt ${cls}${on === val ? " on" : ""}" data-v="${val}">${label}</button>`; }
+
+function renderMain(){
+  const t = TASK[cur], l = lab();
+  const ans = esc(t.answer).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, g) =>
+    g.split(",").map(n => `<span class="c" data-p="${n.trim() - 1}">[${n.trim()}]</span>`).join(""));
+  const cites = (t.citations || []).map(n => `<span class="c" data-p="${n - 1}">[${n}]</span>`).join("");
+  let h = `<div class="label">${t.qid} · ${t.type.replace("_", "-")} · gold article not retrieved</div>
+    <div class="q">${esc(t.question)}</div>
+    <div class="full">${ans}</div>
+    <div class="meta" style="margin-top:8px">Answer's citation list: ${cites || "none"}</div>
+    <p class="hint" style="margin-top:14px">${esc(CL.rule)}</p>`;
+  let k = 0;
+  for (const [dim, d] of Object.entries(CL.dimensions)){
+    const ids = d.questions.map(q => q.id), yes = ids.filter(i => l.answers[i] === "yes").length;
+    h += `<h2>${dim}<span class="score">${yes}/${ids.length} yes</span></h2><p class="hint">${esc(d.definition)}</p>`;
+    let last = "";
+    for (const q of d.questions){
+      if (q.sub !== last){ h += `<div class="sub">${SUB(q.sub)}</div>`; last = q.sub; }
+      h += `<div class="item${k === sel ? " cur" : ""}" data-k="${k}"><span class="id">${q.id}</span>
+        <span class="txt">${esc(q.q)}</span>
+        <span class="row">${opt("yes","yes",l.answers[q.id],"Yes")}${opt("no","no",l.answers[q.id],"No")}</span></div>`;
+      k++;
+    }
+  }
+  h += `<h2>Note</h2><textarea id="note" placeholder="Optional: what is wrong, in one line">${esc(l.note)}</textarea>
+    <div class="actions"><button class="primary" id="save" ${complete(l) ? "" : "disabled"}>Save and next</button>
+      <span class="meta">${nDone(l)} / ${QS.length} answered</span>
+      <span class="saved" id="saved" ${l.done ? "" : "hidden"}>Saved</span></div>
+    <div class="keys"><kbd>Y</kbd> <kbd>N</kbd> answer the current question ·
+      <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>1</kbd>–<kbd>8</kbd> open a passage</div>`;
+  $("main").innerHTML = h;
+
+  document.querySelectorAll(".full .c, .meta .c").forEach(c => c.onclick = () => { pas = +c.dataset.p; renderSide(); });
+  document.querySelectorAll(".item").forEach(d => d.onclick = e => {
+    const i = +d.dataset.k;
+    if (e.target.dataset.v){ mark(i, e.target.dataset.v); return; }
+    sel = i; renderMain();
+  });
+  $("note").oninput = e => { l.note = e.target.value; };
+  $("save").onclick = save;
+}
+
+function mark(i, v){
+  const l = lab();
+  l.answers[QS[i].id] = v; l.done = false;
+  sel = Math.min(i + 1, QS.length - 1);
+  renderList(); renderMain();
+  const el = document.querySelector(".item.cur");
+  if (el) el.scrollIntoView({block:"nearest"});
+}
+
+function renderSide(){
+  const t = TASK[cur], p = t.passages[pas] || {};
+  const cited = new Set((t.citations || []).map(n => n - 1));
+  $("side").innerHTML = `<div class="label" style="margin-bottom:10px">What the model read · 8 passages, 1800 characters each</div>
+    <div class="tabs">${t.passages.map((_, i) =>
+      `<button class="${cited.has(i) ? "cited" : ""}${i === pas ? " on" : ""}" data-p="${i}">[${i + 1}]</button>`).join("")}</div>
+    <div class="pmeta"><b>${esc(p.outlet)}</b><span>${esc((p.published || "").slice(0, 10))}</span>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener">open article ↗</a>
+      ${cited.has(pas) ? '<span style="color:var(--brand-ink);font-weight:600">cited</span>' : "<span>not cited</span>"}</div>
+    <div class="ptitle">${esc(p.title)}</div>
+    <div class="find"><input id="find" placeholder="Highlight a word, number or name in this passage"></div>
+    <div class="ptext" id="ptext"></div>`;
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { pas = +b.dataset.p; renderSide(); });
+  const f = $("find"); f.value = window._find || "";
+  f.oninput = () => { window._find = f.value; highlight(p.text); };
+  highlight(p.text);
+}
+
+function highlight(text){
+  const q = (window._find || "").trim();
+  let h = esc(text);
+  if (q){ const re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    h = h.replace(re, m => `<mark>${m}</mark>`); }
+  $("ptext").innerHTML = h;
+}
+
+function render(){ renderList(); renderMain(); renderSide(); }
+
+function go(i){
+  cur = i; sel = 0;
+  const c = TASK[cur].citations || []; pas = c.length ? c[0] - 1 : 0;
+  window._find = ""; render(); window.scrollTo(0, 0);
+}
+
+async function save(){
+  const l = lab(); if (!complete(l)) return;
+  l.done = true; l.saved_at = new Date().toISOString();
+  await fetch("save", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(l)});
+  const next = TASK.findIndex((t, i) => i > cur && !(LABS[t.qid] && LABS[t.qid].done));
+  next >= 0 ? go(next) : render();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === "y") mark(sel, "yes");
+  else if (k === "n") mark(sel, "no");
+  else if (e.key === "ArrowDown"){ sel = Math.min(sel + 1, QS.length - 1); e.preventDefault(); renderMain(); }
+  else if (e.key === "ArrowUp"){ sel = Math.max(sel - 1, 0); e.preventDefault(); renderMain(); }
+  else if (/^[1-8]$/.test(e.key)){ pas = +e.key - 1; renderSide(); }
+});
+
+fetch("task").then(r => r.json()).then(d => {
+  TASK = d.task; CL = d.checklist; LABS = d.labels || {};
+  QS = Object.values(CL.dimensions).flatMap(x => x.questions);
+  const first = TASK.findIndex(t => !(LABS[t.qid] && LABS[t.qid].done));
+  go(first >= 0 ? first : 0);
+});
+</script>
+</body>
+</html>
